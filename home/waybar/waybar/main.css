@@ -193,6 +193,11 @@ window#waybar.main #wireplumber.source-muted {
   padding: 0rem 1.4rem;
 }
 
+#memory.warning {
+  color: @red;
+  border-bottom: solid 4px @red;
+}
+
 #custom-gpu {
   color: @yellow;
   border-radius: 0rem;
