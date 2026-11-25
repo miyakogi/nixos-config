@@ -2,6 +2,7 @@
   services.flatpak = {
     enable = true;
     packages = [
+      # Firefox
       "org.mozilla.firefox" # Firefox
       "app.zen_browser.zen" # Zen
 
@@ -10,6 +11,11 @@
       "com.google.Chrome" # Google Chrome
       "com.brave.Browser" # Brave
       "com.vivaldi.Vivaldi" # Vivaldi
+
+      # Independent Browser
+      # A `.flatpakref` URL must be given as `flatpakref`, not as a bare string:
+      # nix-flatpak coerces strings to `appId`, which becomes `flatpak install flathub <url>`.
+      { flatpakref = "https://flatpak.ladybird.org/ladybird.flatpakref"; } # Ladybird
 
       # AI
       #"ai.lmstudio.lm-studio"         # LM-Studio
