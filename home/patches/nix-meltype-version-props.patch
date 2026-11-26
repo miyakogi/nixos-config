@@ -1,0 +1,34 @@
+--- a/flake.nix
++++ b/flake.nix
+@@ -28,17 +28,26 @@
+           lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+         in
+         builtins.fetchTree lock.nodes.meltype-src.locked;
+-      # upstream のリリース bot はタグを打つときに csproj の Version をその版にする (v1.2.2-pre.2 以降)。
++      # upstream のリリース bot はタグを打つときに Version をその版にする (v1.2.2-pre.2 以降)。
+       # main のコミットでは、直前のタグの版になる
+       versionOf =
+         src:
+         let
+-          m = builtins.match ".*<Version>([^<]+)</Version>.*" (
+-            builtins.readFile "${src}/src/Meltype.Core/Meltype.Core.csproj"
+-          );
++          # Meltype 1.8.0 moved the version from Meltype.Core.csproj to
++          # src/Directory.Build.props. Read whichever of the two declares it.
++          versionIn =
++            file:
++            if builtins.pathExists file then
++              builtins.match ".*<Version>([^<]+)</Version>.*" (builtins.readFile file)
++            else
++              null;
++          m = builtins.foldl' (acc: file: if acc != null then acc else versionIn file) null [
++            "${src}/src/Directory.Build.props"
++            "${src}/src/Meltype.Core/Meltype.Core.csproj"
++          ];
+         in
+         if m == null then
+-          throw "${src}/src/Meltype.Core/Meltype.Core.csproj に <Version> が無い"
++          throw "${src} に <Version> が無い (src/Directory.Build.props と src/Meltype.Core/Meltype.Core.csproj)"
+         else
+           builtins.head m;
+       # 利用者の pkgs でビルドする。fcitx5 アドオンは、実行する fcitx5 (利用者の overlay や config が効いたもの) に対してビルドしないと

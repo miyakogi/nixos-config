@@ -23,7 +23,7 @@
     nix-meltype = {
       url = "github:aster-void/nix-meltype";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.7.1";
+      inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0-pre.1";
     };
     helix = {
       url = "github:helix-editor/helix";
@@ -59,6 +59,9 @@
           # Meltype 1.7.0 moved the NativeAOT project from src/Meltype.Mac.Native to
           # src/Meltype.Core.CApi; nix-meltype still points at the old path.
           ./home/patches/nix-meltype-native-project-path.patch
+          # Meltype 1.8.0 moved <Version> from src/Meltype.Core/Meltype.Core.csproj
+          # to src/Directory.Build.props; nix-meltype only reads the csproj.
+          ./home/patches/nix-meltype-version-props.patch
         ];
       };
       # Import the patched flake so that the module and the packages it installs
