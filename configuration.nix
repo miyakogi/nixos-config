@@ -35,6 +35,14 @@ in
     inputs.nixos-hardware.nixosModules.common-pc-ssd
   ];
 
+  # Nix settings
+  nix.settings = {
+    extra-substituters = [ "https://sweet-ime.cachix.org" ];
+    extra-trusted-public-keys = [
+      "sweet-ime.cachix.org-1:KrnImhtgcdSD1qlYusdBprFJWl/AsgL24H+QUwDZbIY="
+    ];
+  };
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 50;
