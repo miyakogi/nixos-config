@@ -38,10 +38,12 @@
       url = "github:miyakogi/Anime4K-mpv-glsl";
       flake = false;
     };
-    # niri source carrying the force-render window rule from
-    # https://github.com/niri-wm/niri/pull/4392 (draft PR).
+    # niri source pinned to a commit on the official main branch, so that
+    # `nix flake update` does not bump it (and invalidate the vendor hash in
+    # configuration.nix). To bump: change the rev here, run
+    # `nix flake lock --update-input niri-src`, then fix the vendor hash there.
     niri-src = {
-      url = "github:MithicSpirit/niri/force-render-v2";
+      url = "github:niri-wm/niri/af0f7f382300633a8fe672a8306c4c9215f3a5b0";
       flake = false;
     };
   };
