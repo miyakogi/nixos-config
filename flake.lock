@@ -274,6 +274,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1769461804,
         "narHash": "sha256-msG8SU5WsBUfVVa/9RPLaymvi5bI8edTavbIq3vRlhI=",
         "owner": "NixOS",
@@ -300,6 +316,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "shaders": "shaders",
+        "sweet-ime": "sweet-ime",
         "waybar": "waybar"
       }
     },
@@ -340,10 +357,28 @@
         "type": "github"
       }
     },
+    "sweet-ime": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1795768390,
+        "narHash": "sha256-nFfg9NpuCd+if4vj6ohep3cM4yhqita+AKWnY7qHzW4=",
+        "owner": "frost-1256",
+        "repo": "sweet-ime",
+        "rev": "0ed358c3a5c2d4ce15b83473684dec177c0b8038",
+        "type": "github"
+      },
+      "original": {
+        "owner": "frost-1256",
+        "repo": "sweet-ime",
+        "type": "github"
+      }
+    },
     "waybar": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "nixpkgs": "nixpkgs_3"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
         "lastModified": 1794988633,

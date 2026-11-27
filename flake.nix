@@ -25,6 +25,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0-pre.1";
     };
+    sweet-ime = {
+      url = "github:frost-1256/sweet-ime";
+    };
     helix = {
       url = "github:helix-editor/helix";
     };
