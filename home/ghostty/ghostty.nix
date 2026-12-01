@@ -10,7 +10,7 @@
         "Lilex"
         "IBM Plex Sans JP"
       ];
-      font-size = 15.0;
+      font-size = 16.0;
       font-feature = [
         "+cv08"
         "+cv15"
@@ -25,7 +25,7 @@
       # font-style-italic = "Light";
       font-style-bold-italic = "Medium";
 
-      theme = "opencode";
+      theme = "mikado";
       background-opacity = 0.98;
 
       command = "fish";
