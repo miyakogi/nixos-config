@@ -4,7 +4,7 @@
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Overview
 
 environment {
-  TERMINAL "rio"
+  TERMINAL "ghostty"
   DRI_PRIME "1"
   NIRI_SCRATCHPAD_NAMES "memo,ai"
 }
