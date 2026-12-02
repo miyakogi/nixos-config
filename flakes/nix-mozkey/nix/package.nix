@@ -201,7 +201,7 @@ let
       src = preparedSrc;
 
       outputHashMode = "recursive";
-      outputHash = "sha256-goWO0U2bXoXzVdkdOqAhFmlOxfWagf8PWujc2CzZUf0=";
+      outputHash = "sha256-byfy1lyBR7+UUngElSZeHFdc3Jt8QY2HwVA78VuKhfY=";
 
       strictDeps = true;
       __structuredAttrs = true;
