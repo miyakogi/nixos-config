@@ -181,7 +181,7 @@ in
       # ── Graphics / GPU ──────────────────────────────────
       libva
       mesa
-      nvtopPackages.full
+      nvtop
       radeontop
       vulkan-tools
 
