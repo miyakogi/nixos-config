@@ -73,5 +73,10 @@
       icon = "com.spotify.Client";
       exec = ''wezterm start --class spotify-player zmx attach spotify-player bash -c "sleep 0.3s && spotify_player"'';
     };
+    "herdr" = {
+      name = "Herdr";
+      type = "Application";
+      exec = "ghostty --class=herdr.herdr -e herdr";
+    };
   };
 }

@@ -345,6 +345,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id="^herdr"
+    open-maximized true
+}
+
+window-rule {
     match app-id="^[Ss]potify$"
     match app-id="^spotify-player$"
     open-maximized true
