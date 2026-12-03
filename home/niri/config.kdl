@@ -334,7 +334,8 @@ window-rule {
     match app-id="^Vivaldi"
     match app-id="^discord$"
     match app-id="^steam$"
-    match app-id="brave-browser"
+    match app-id="^brave-browser$"
+    match app-id="^org.ladybird.Ladybird$"
     open-maximized true
     open-maximized-to-edges false
 }
@@ -355,7 +356,7 @@ window-rule {
     open-maximized true
     opacity 0.87
     background-effect {
-      blur true
+        blur true
     }
 }
 
