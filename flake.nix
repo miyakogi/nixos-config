@@ -28,6 +28,10 @@
     sweet-ime = {
       url = "github:frost-1256/sweet-ime";
     };
+    weazystroke = {
+      url = "path:./flakes/weazystroke";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     helix = {
       url = "github:helix-editor/helix";
     };

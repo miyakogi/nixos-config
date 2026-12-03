@@ -1,0 +1,523 @@
+diff --git a/src/evdev_source.cc b/src/evdev_source.cc
+index 5eff47d..d72bdbd 100644
+--- a/src/evdev_source.cc
++++ b/src/evdev_source.cc
+@@ -197,8 +197,12 @@ void EvdevSource::flush_frame(uint32_t time_ms) {
+         gate_.on_motion(travel);
+     }
+     if (frame_wheel_evt_) {
+-        injector_.scroll(frame_hwheel_, frame_wheel_);
+-        sink_.on_scroll(frame_hwheel_, frame_wheel_, {pos_.x, pos_.y, time_ms});
++        // A wheel chord may claim the scroll. In that case it never reaches the
++        // compositor, and the held trigger must not be replayed as a click.
++        if (sink_.on_scroll(frame_hwheel_, frame_wheel_, {pos_.x, pos_.y, time_ms}))
++            gate_.mark_gesture();
++        else
++            injector_.scroll(frame_hwheel_, frame_wheel_);
+     }
+     frame_dx_ = frame_dy_ = 0.0;
+     frame_wheel_ = frame_hwheel_ = 0;
+@@ -225,11 +229,18 @@ void EvdevSource::process_button(uint16_t code, int value, uint32_t time_ms) {
+         return;
+     }
+ 
+-    // Non-trigger button: forward it through and report it.
++    // Non-trigger button: report it first so a chord action can claim it; only
++    // forward what the sink did not consume.
+     Button logical = evdev_to_logical(code);
+     if (logical) {
+-        injector_.button(logical, pressed);
+-        sink_.on_button(logical, pressed, at);
++        if (sink_.on_button(logical, pressed, at)) {
++            // A chord claimed this button: the held trigger was part of the
++            // chord, so do not replay it as a click on release either.
++            if (pressed)
++                gate_.mark_gesture();
++        } else {
++            injector_.button(logical, pressed);
++        }
+     } else {
+         injector_.key(code, pressed); // unmapped extra button: forward raw
+     }
+diff --git a/src/gesture_config.cc b/src/gesture_config.cc
+index bbee336..88435f7 100644
+--- a/src/gesture_config.cc
++++ b/src/gesture_config.cc
+@@ -43,6 +43,14 @@ GestureConfig GestureConfig::load(const std::string &path) {
+         cfg.trigger_modifiers = static_cast<unsigned>(root["trigger_modifiers"].as_number());
+     if (root["gate_button"].is_number())
+         cfg.gate_button = static_cast<unsigned>(root["gate_button"].as_number());
++    if (root["chord_gate_button"].is_number())
++        cfg.chord_gate_button = static_cast<unsigned>(root["chord_gate_button"].as_number());
++    else if (root["wheel_gate_button"].is_number()) // legacy alias
++        cfg.chord_gate_button = static_cast<unsigned>(root["wheel_gate_button"].as_number());
++    if (root["wheel_up_gesture"].is_string())
++        cfg.wheel_up_gesture = root["wheel_up_gesture"].as_string();
++    if (root["wheel_down_gesture"].is_string())
++        cfg.wheel_down_gesture = root["wheel_down_gesture"].as_string();
+     if (root["touch_edge"].is_string())
+         cfg.touch_edge = root["touch_edge"].as_string();
+ 
+@@ -117,6 +125,8 @@ GestureConfig GestureConfig::load(const std::string &path) {
+                     e.argument = str("command");
+                 }
+             }
++            if (g["button"].is_number())
++                e.button = static_cast<unsigned>(g["button"].as_number());
+             auto read_stroke = [](const json::Value &arr) {
+                 std::vector<Point> stroke;
+                 for (const json::Value &p : arr.as_array())
+@@ -146,6 +156,9 @@ void GestureConfig::save(const std::string &path) const {
+     root["mode"] = json::Value(mode);
+     root["trigger_modifiers"] = json::Value(static_cast<int>(trigger_modifiers));
+     root["gate_button"] = json::Value(static_cast<int>(gate_button));
++    root["chord_gate_button"] = json::Value(static_cast<int>(chord_gate_button));
++    root["wheel_up_gesture"] = json::Value(wheel_up_gesture);
++    root["wheel_down_gesture"] = json::Value(wheel_down_gesture);
+     root["touch_edge"] = json::Value(touch_edge);
+ 
+     json::Object settings;
+@@ -177,6 +190,8 @@ void GestureConfig::save(const std::string &path) const {
+         o["name"] = json::Value(e.name);
+         o["type"] = json::Value(e.type);
+         o["argument"] = json::Value(e.argument);
++        if (e.button != 0)
++            o["button"] = json::Value(static_cast<int>(e.button));
+         json::Array strokes;
+         for (const std::vector<Point> &stroke : e.strokes) {
+             json::Array pts;
+diff --git a/src/gesture_config.h b/src/gesture_config.h
+index 53c5728..46a1b17 100644
+--- a/src/gesture_config.h
++++ b/src/gesture_config.h
+@@ -22,6 +22,10 @@ struct GestureEntry {
+     std::string name;
+     std::string type;
+     std::string argument;
++    // Optional button trigger for a chord action: pressing this button while
++    // chord_gate_button is held runs the action and keeps the click from the
++    // compositor. 0 = not a chord (the entry is triggered by a stroke instead).
++    unsigned button = 0;
+     // One or more recorded examples of the gesture. A candidate matches if it
+     // matches ANY example (best score wins), so recording the same gesture a
+     // few times makes recognition sturdier.
+@@ -39,6 +43,12 @@ struct GestureConfig {
+     // gesture (0 = none). Used for the pen "tip + side button" chord, which
+     // frees the side button alone for other actions (e.g. a right-click).
+     unsigned gate_button = 0;
++    // Chord gate: while this button is held, wheel detents and button chords
++    // (GestureEntry::button) run their bound actions instead of reaching the
++    // compositor (0 = off). "wheel_gate_button" is still read as an alias.
++    unsigned chord_gate_button = 0;
++    std::string wheel_up_gesture;
++    std::string wheel_down_gesture;
+     // Edge-anchored two-finger touch gesture: the screen edge the anchor finger
+     // must start from ("none"|"left"|"right"|"top"|"bottom"; "none" disables).
+     // A finger held within touch_band px of that edge arms it; a second finger
+diff --git a/src/gesture_recognizer.cc b/src/gesture_recognizer.cc
+index a943bd2..cf398dc 100644
+--- a/src/gesture_recognizer.cc
++++ b/src/gesture_recognizer.cc
+@@ -11,32 +11,57 @@ void GestureRecognizer::add_binding(GestureBinding binding) {
+     bindings_.push_back(std::move(binding));
+ }
+ 
+-void GestureRecognizer::on_button(Button button, bool pressed, Sample at) {
++bool GestureRecognizer::on_button(Button button, bool pressed, Sample at) {
++    // Track the chord gate first: it arms both wheel detents and button chords.
++    if (chord_gate_ != 0 && button == chord_gate_) {
++        chord_gate_held_ = pressed;
++        if (!pressed)
++            wheel_accum_ = 0.0;
++    }
++
++    // A chord button already claimed: swallow its release too.
++    if (suppressed_ != 0 && button == suppressed_) {
++        if (!pressed)
++            suppressed_ = 0;
++        return true;
++    }
++
++    // Button chord: gate held + a bound button pressed runs that gesture's
++    // action, and the click never reaches the compositor.
++    if (pressed && chord_gate_held_ && button != chord_gate_) {
++        for (const std::pair<Button, std::string> &c : chords_) {
++            if (c.first == button && run_named(c.second)) {
++                suppressed_ = button;
++                return true;
++            }
++        }
++    }
++
+     // Gate button (e.g. the pen side button in "tip + side button" mode): track
+     // its state. Releasing it ends an in-progress chord gesture immediately.
+     if (gate_button_ != 0 && button == gate_button_) {
+         gate_held_ = pressed;
+         if (!pressed && recording_)
+             finalize();
+-        return;
++        return false;
+     }
+ 
+     if (button != trigger_)
+-        return;
++        return false;
+ 
+     if (pressed) {
+         // A re-press within the debounce window resumes the same stroke (the
+         // pen tip "chattered"), rather than starting a new gesture.
+         if (recording_ && pending_end_) {
+             pending_end_ = false;
+-            return;
++            return false;
+         }
+         // Mouse mode: only start if the required modifiers are held.
+         if ((cur_mods_ & required_mods_) != required_mods_)
+-            return;
++            return false;
+         // Chord mode: the gate button (e.g. pen side button) must already be held.
+         if (gate_button_ != 0 && !gate_held_)
+-            return;
++            return false;
+         recording_ = true;
+         pending_end_ = false;
+         samples_.clear();
+@@ -47,18 +72,19 @@ void GestureRecognizer::on_button(Button button, bool pressed, Sample at) {
+             overlay_->begin();
+             overlay_->add(at.x, at.y, at.pressure);
+         }
+-        return;
++        return false;
+     }
+ 
+     if (!recording_)
+-        return;
++        return false;
+     if (debounce_ms_ > 0) {
+         // Defer finalizing in case the tip presses again (chatter).
+         pending_end_ = true;
+         end_deadline_ = at.time_ms + debounce_ms_;
+-        return;
++        return false;
+     }
+     finalize();
++    return false;
+ }
+ 
+ void GestureRecognizer::tick(uint32_t now_ms) {
+@@ -173,6 +199,46 @@ void GestureRecognizer::on_motion(Sample at, double, double) {
+         max_travel_ = travel;
+ }
+ 
++// --- Chords (wheel + button) ---------------------------------------------------------
++// While the configured gate button is held, each wheel detent runs a named
++// gesture's action instead of scrolling (see on_button for button chords). Returns true when the scroll was
++// consumed, so a grabbing source can withhold it from the compositor.
++bool GestureRecognizer::on_scroll(double, double dy, Sample) {
++    if (chord_gate_ == 0 || !chord_gate_held_ || dy == 0.0)
++        return false;
++
++    const std::string &target = dy > 0 ? wheel_up_gesture_ : wheel_down_gesture_;
++    if (target.empty())
++        return false;
++
++    // Keep the fractional remainder of hi-res wheels so one detent is exactly
++    // one action.
++    wheel_accum_ += dy;
++    const int detents = static_cast<int>(wheel_accum_);
++    wheel_accum_ -= detents;
++    if (detents == 0)
++        return false;
++
++    const int count = detents < 0 ? -detents : detents;
++    bool fired = false;
++    for (int i = 0; i < count; ++i)
++        fired = run_named(target) || fired;
++    return fired;
++}
++
++bool GestureRecognizer::run_named(const std::string &name) {
++    if (name.empty())
++        return false;
++    for (const GestureBinding &b : bindings_) {
++        if (b.name == name) {
++            if (b.action)
++                b.action();
++            return true;
++        }
++    }
++    return false;
++}
++
+ Recognition GestureRecognizer::recognize(const Gesture &g) const {
+     Recognition best;
+     best.points = g.size();
+diff --git a/src/gesture_recognizer.h b/src/gesture_recognizer.h
+index 7f4625f..aaa05d1 100644
+--- a/src/gesture_recognizer.h
++++ b/src/gesture_recognizer.h
+@@ -6,6 +6,7 @@
+ 
+ #include <functional>
+ #include <string>
++#include <utility>
+ #include <vector>
+ 
+ namespace es {
+@@ -36,7 +37,10 @@ public:
+     explicit GestureRecognizer(Button trigger, double match_threshold = 0.7);
+ 
+     void add_binding(GestureBinding binding);
+-    void clear_bindings() { bindings_.clear(); }
++    void clear_bindings() {
++        bindings_.clear();
++        chords_.clear();
++    }
+     void set_threshold(double t) { threshold_ = t; }
+     // Change the trigger button live (e.g. on config reload).
+     void set_trigger(Button b) { trigger_ = b; }
+@@ -47,6 +51,21 @@ public:
+     // side button" chord so the side button alone stays free for other actions.
+     void set_gate_button(Button b) { gate_button_ = b; }
+ 
++    // Chords: while `gate` is held, each wheel detent runs the action of the
++    // gesture named `up_gesture` / `down_gesture`, and each `add_chord` button
++    // press runs its gesture's action; in both cases the event is withheld from
++    // the compositor. gate == 0 disables all of it. The named gestures need no
++    // recorded stroke.
++    void set_chord_gate(Button gate, std::string up_gesture, std::string down_gesture) {
++        chord_gate_ = gate;
++        wheel_up_gesture_ = std::move(up_gesture);
++        wheel_down_gesture_ = std::move(down_gesture);
++    }
++    // Bind `button` (pressed while the chord gate is held) to a gesture's action.
++    void add_chord(Button button, std::string gesture) {
++        chords_.emplace_back(button, std::move(gesture));
++    }
++
+     // Enable the edge-anchored two-finger touch gesture: a finger held within
+     // `band_px` of `edge` arms it, a second finger draws the stroke. None = off.
+     void configure_touch(TouchEdge edge, int screen_w, int screen_h, int band_px) {
+@@ -70,9 +89,9 @@ public:
+     // Optional live trail renderer; nullptr (default) draws nothing.
+     void set_overlay(TraceOverlay *overlay) { overlay_ = overlay; }
+ 
+-    void on_button(Button button, bool pressed, Sample at) override;
++    bool on_button(Button button, bool pressed, Sample at) override;
+     void on_motion(Sample at, double dx, double dy) override;
+-    void on_scroll(double, double, Sample) override {}
++    bool on_scroll(double dx, double dy, Sample at) override;
+     void on_modifiers(unsigned mask) override { cur_mods_ = mask; }
+     void on_touch_down(int slot, Sample at) override;
+     void on_touch_motion(int slot, Sample at) override;
+@@ -84,6 +103,8 @@ public:
+ 
+ private:
+     Recognition recognize(const Gesture &g) const;
++    // Run the action of the binding named `name` (used by the wheel chord).
++    bool run_named(const std::string &name);
+     void finalize(); // end the current stroke and run recognition
+     // Score a captured stroke and run the matching binding (shared by the button
+     // and touch paths). Strokes below the travel/point minimum report no match.
+@@ -95,6 +116,13 @@ private:
+     unsigned cur_mods_ = 0;      // current modifier state from the source
+     Button gate_button_ = 0;     // 2nd button that must be held (0 = none)
+     bool gate_held_ = false;     // current gate-button state
++    Button chord_gate_ = 0;          // button that arms the chords (0 = off)
++    bool chord_gate_held_ = false;   // current state of that button
++    std::vector<std::pair<Button, std::string>> chords_; // button -> gesture name
++    Button suppressed_ = 0;          // chord button whose release we also swallow
++    std::string wheel_up_gesture_;   // gesture name run on wheel up
++    std::string wheel_down_gesture_; // gesture name run on wheel down
++    double wheel_accum_ = 0.0;       // remainder of a fractional (hi-res) wheel
+     unsigned debounce_ms_ = 0;   // trigger-release debounce window (0 = off)
+     bool pending_end_ = false;   // a debounced release is waiting to finalize
+     uint32_t end_deadline_ = 0;  // when the pending release finalizes (ms)
+diff --git a/src/input_sink.h b/src/input_sink.h
+index 3cd63e2..905d0b8 100644
+--- a/src/input_sink.h
++++ b/src/input_sink.h
+@@ -11,9 +11,20 @@ class InputSink {
+ public:
+     virtual ~InputSink() = default;
+ 
+-    virtual void on_button(Button button, bool pressed, Sample at) = 0;
++    // Returns true when the press/release was claimed by a chord action and must
++    // not be forwarded to the compositor.
++    virtual bool on_button(Button button, bool pressed, Sample at) = 0;
+     virtual void on_motion(Sample at, double dx, double dy) = 0;
+-    virtual void on_scroll(double dx, double dy, Sample at) = 0;
++    // Returns true when the scroll was consumed by a wheel-chord action, in
++    // which case the source must not forward it to the compositor. Default:
++    // ignored (sinks without wheel chords, and monitor-only sources that cannot
++    // suppress anything anyway).
++    virtual bool on_scroll(double dx, double dy, Sample at) {
++        (void)dx;
++        (void)dy;
++        (void)at;
++        return false;
++    }
+ 
+     // Multitouch. `slot` identifies the finger (libinput's MT slot). Default:
+     // ignore, so sinks that only care about pointer/pen need not implement them.
+diff --git a/src/main.cc b/src/main.cc
+index 12fe839..edbb0bd 100644
+--- a/src/main.cc
++++ b/src/main.cc
+@@ -254,6 +254,8 @@ void build_bindings(GestureRecognizer &recognizer, const GestureConfig &cfg, Inp
+                     a();
+             };
+         recognizer.add_binding({name, std::move(strokes), std::move(action)});
++        if (g.button != 0)
++            recognizer.add_chord(g.button, name);
+     }
+ }
+ 
+@@ -265,9 +267,9 @@ public:
+     bool done() const { return done_; }
+     const std::vector<Point> &points() const { return points_; }
+ 
+-    void on_button(Button button, bool pressed, Sample at) override {
++    bool on_button(Button button, bool pressed, Sample at) override {
+         if (button != trigger_)
+-            return;
++            return false;
+         if (pressed) {
+             recording_ = true;
+             buf_.clear();
+@@ -284,6 +286,7 @@ public:
+                             buf_.size());
+             }
+         }
++        return false;
+     }
+     void on_motion(Sample at, double, double) override {
+         if (!recording_)
+@@ -293,7 +296,7 @@ public:
+         if (d > travel_)
+             travel_ = d;
+     }
+-    void on_scroll(double, double, Sample) override {}
++    bool on_scroll(double, double, Sample) override { return false; }
+ 
+ private:
+     Button trigger_;
+@@ -312,9 +315,9 @@ private:
+ // buttons so it knows the exact pen button (BTN_STYLUS vs BTN_STYLUS2).
+ class TriggerCaptureSink final : public InputSink {
+ public:
+-    void on_button(Button b, bool pressed, Sample) override {
++    bool on_button(Button b, bool pressed, Sample) override {
+         if (done_ || (b >= 4 && b <= 7)) // ignore wheel "buttons"
+-            return;
++            return false;
+         if (pressed) {
+             if (held_ && b != first_) { // chord: first held is the gate
+                 gate_ = first_;
+@@ -329,9 +332,10 @@ public:
+             gate_ = 0;
+             done_ = true;
+         }
++        return false;
+     }
+     void on_motion(Sample, double, double) override {}
+-    void on_scroll(double, double, Sample) override {}
++    bool on_scroll(double, double, Sample) override { return false; }
+ 
+     bool done() const { return done_; }
+     Button trigger() const { return trigger_; }
+@@ -533,6 +537,8 @@ int main(int argc, char **argv) {
+     GestureRecognizer recognizer(trigger, threshold);
+     recognizer.set_required_modifiers(cfg.trigger_modifiers);
+     recognizer.set_gate_button(cfg.gate_button); // pen "tip + side button" chord
++    recognizer.set_chord_gate(cfg.chord_gate_button, cfg.wheel_up_gesture,
++                              cfg.wheel_down_gesture);
+     recognizer.set_debounce(trigger == 10 ? 120 : 0); // 10 = pen tip (BTN_TOUCH), debounce chatter
+     TouchEdge touch_edge =
+         parse_edge(!touch_edge_override.empty() ? touch_edge_override : cfg.touch_edge);
+@@ -640,6 +646,16 @@ int main(int argc, char **argv) {
+                     "gestures and replayed for plain clicks.\n");
+     std::printf("easystroke-wayland running: %zu gesture(s), trigger button %u, screen %dx%d.\n",
+                 cfg.gestures.size(), trigger, screen_w, screen_h);
++    if (cfg.chord_gate_button != 0) {
++        std::printf("chords: hold button %u -> wheel '%s' / '%s'",
++                    cfg.chord_gate_button,
++                    cfg.wheel_up_gesture.empty() ? "-" : cfg.wheel_up_gesture.c_str(),
++                    cfg.wheel_down_gesture.empty() ? "-" : cfg.wheel_down_gesture.c_str());
++        for (const GestureEntry &e : cfg.gestures)
++            if (e.button != 0)
++                std::printf(", button %u '%s'", e.button, e.name.c_str());
++        std::printf(".\n");
++    }
+     if (touch_edge != TouchEdge::None)
+         std::printf("two-finger touch: anchor at the %s edge (%dpx band), second finger draws.\n",
+                     (!touch_edge_override.empty() ? touch_edge_override : cfg.touch_edge).c_str(),
+@@ -667,6 +683,8 @@ int main(int argc, char **argv) {
+                                                    : cfg.trigger_button;
+                 recognizer.set_trigger(ntrig);
+                 recognizer.set_gate_button(cfg.gate_button);
++                recognizer.set_chord_gate(cfg.chord_gate_button, cfg.wheel_up_gesture,
++                                          cfg.wheel_down_gesture);
+                 recognizer.set_debounce(ntrig == 10 ? 120 : 0);
+                 recognizer.configure_touch(
+                     parse_edge(!touch_edge_override.empty() ? touch_edge_override : cfg.touch_edge),
+diff --git a/src/trigger_gate.h b/src/trigger_gate.h
+index 5545b07..99867f3 100644
+--- a/src/trigger_gate.h
++++ b/src/trigger_gate.h
+@@ -29,6 +29,14 @@ public:
+             max_travel_ = travel_from_origin;
+     }
+ 
++    // Force the pending press to resolve as a gesture (swallowed) rather than a
++    // plain click. Used when a wheel chord handled the press, so holding the
++    // trigger and scrolling does not also fire the button's normal action.
++    void mark_gesture() {
++        if (active_)
++            max_travel_ = min_travel_;
++    }
++
+     Release on_release() {
+         bool gesture = active_ && max_travel_ >= min_travel_;
+         active_ = false;
+diff --git a/tests/config_test.cc b/tests/config_test.cc
+index 355190d..1d40833 100644
+--- a/tests/config_test.cc
++++ b/tests/config_test.cc
+@@ -24,6 +24,9 @@ int main() {
+ 
+     GestureConfig cfg;
+     cfg.trigger_button = 8;
++    cfg.chord_gate_button = 3;
++    cfg.wheel_up_gesture = "vol-up";
++    cfg.wheel_down_gesture = "vol-down";
+ 
+     GestureEntry term;
+     term.name = "launch-term";
+@@ -47,11 +50,25 @@ int main() {
+     multi.strokes = {{{0, 0}, {5, 0}, {10, 0}}, {{0, 0}, {0, 5}, {0, 10}, {0, 15}}};
+     cfg.gestures.push_back(multi);
+ 
++    // A stroke-less entry bound to a button chord.
++    GestureEntry chord;
++    chord.name = "reload-tab";
++    chord.type = "key";
++    chord.argument = "ctrl+r";
++    chord.button = 1;
++    cfg.gestures.push_back(chord);
++
+     cfg.save(tmp.string());
+ 
+     GestureConfig back = GestureConfig::load(tmp.string());
+     assert(back.trigger_button == 8);
+-    assert(back.gestures.size() == 3);
++    assert(back.chord_gate_button == 3);
++    assert(back.wheel_up_gesture == "vol-up");
++    assert(back.wheel_down_gesture == "vol-down");
++    assert(back.gestures[3].name == "reload-tab");
++    assert(back.gestures[3].button == 1);
++    assert(back.gestures[3].strokes.empty());
++    assert(back.gestures.size() == 4);
+ 
+     assert(back.gestures[0].name == "launch-term");
+     assert(back.gestures[0].type == "command");

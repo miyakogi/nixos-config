@@ -317,7 +317,8 @@
         "nixpkgs": "nixpkgs_2",
         "shaders": "shaders",
         "sweet-ime": "sweet-ime",
-        "waybar": "waybar"
+        "waybar": "waybar",
+        "weazystroke": "weazystroke"
       }
     },
     "rust-overlay": {
@@ -393,6 +394,22 @@
         "repo": "Waybar",
         "type": "github"
       }
+    },
+    "weazystroke": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/weazystroke",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/weazystroke",
+        "type": "path"
+      },
+      "parent": []
     }
   },
   "root": "root",

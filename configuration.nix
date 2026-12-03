@@ -33,6 +33,7 @@ in
     inputs.nixos-hardware.nixosModules.common-gpu-amd
     inputs.nixos-hardware.nixosModules.common-gpu-intel
     inputs.nixos-hardware.nixosModules.common-pc-ssd
+    inputs.weazystroke.nixosModules.default
   ];
 
   # Nix settings
@@ -349,6 +350,14 @@ in
   hardware.amdgpu.overdrive.enable = true;
   programs.corectrl = {
     enable = true;
+  };
+
+  programs.weazystroke = {
+    enable = true;
+    users = [ "miyaco" ];
+    overlay = false;
+    screen = "3840x3840";
+    grab = true;
   };
 
   # QMK
