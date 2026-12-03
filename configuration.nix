@@ -230,6 +230,14 @@ in
   # Virtual Terminal
   services.kmscon = {
     enable = true;
+    # kmscon 10.1.2 grabs Alt+Left/Right and Super+Left/Right to switch VTs
+    # (fbcon-compatible shortcuts, upstream PR #619/#620). That steals the
+    # compositor's Mod+Left/Right and Alt+Left/Right, so drop those two branches;
+    # Ctrl+Alt+Fx (and Alt+Fx) keep working. Upstream made this opt-in via
+    # --fbcon-compat, but the option is not in any release yet, hence the patch.
+    package = pkgs.kmscon.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ./patches/kmscon-no-fbcon-vt-switch.patch ];
+    });
     config = {
       font-name = "Lilex";
       font-size = 21;
