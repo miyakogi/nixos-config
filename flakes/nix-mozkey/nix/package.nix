@@ -134,7 +134,7 @@ let
 
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-zf3tKrQzNJPytW/Y96T+9NIUD99HWpHWnfh6Hn1o4SE=";
+    outputHash = "sha256-6v4v33CwbLawmMQUzdQy9eur30xziYAlJ39vgKdj0VQ=";
 
     buildPhase = ''
       runHook preBuild
@@ -201,7 +201,7 @@ let
       src = preparedSrc;
 
       outputHashMode = "recursive";
-      outputHash = "sha256-byfy1lyBR7+UUngElSZeHFdc3Jt8QY2HwVA78VuKhfY=";
+      outputHash = "sha256-GVZaGOaLd7nY6YEnV2FUv6A/hjQCoXNz68ENm2lLZ8o=";
 
       strictDeps = true;
       __structuredAttrs = true;

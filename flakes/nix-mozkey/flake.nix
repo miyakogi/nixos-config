@@ -4,12 +4,12 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Override this input to track another Mozkey revision, e.g.
-    #   inputs.mozkey-src.url = "github:koyasi777/mozkey/main";
-    #   inputs.mozkey-src.flake = false;
-    # then run `nix flake update mozkey-src`.
+    # Pinned to a release tag, so `nix flake update` does not bump it. To bump:
+    # point this at another tag (or at a revision such as
+    # `github:koyasi777/mozkey/<rev>`), run `nix flake update mozkey-src`, then
+    # regenerate the two fixed-output hashes in nix/package.nix (see README.md).
     mozkey-src = {
-      url = "github:koyasi777/mozkey/main";
+      url = "github:koyasi777/mozkey/v1.2.0";
       flake = false;
     };
 

@@ -111,15 +111,19 @@ result/
 
 ## バージョンの切り替え
 
-既定では `mozkey-src` は `main` を追跡します。リリースタグに固定する場合は次のように上書きします。
+`mozkey-src` はリリースタグ `v1.2.0` に固定しています（`nix flake update` ではこの入力は動きません）。別のリリースやリビジョンに切り替える場合は、`nix-mozkey` 側の `flake.nix` で `mozkey-src` の URL を書き換えます。
 
 ```nix
-inputs.mozkey-src.url = "github:koyasi777/mozkey/v1.1.0";
-inputs.mozkey-src.flake = false;
+mozkey-src = {
+  url = "github:koyasi777/mozkey/v1.2.0";
+  flake = false;
+};
 ```
 
+`nix-mozkey` を input として使っている場合は、その input 名経由でロックを更新します。
+
 ```sh
-nix flake update mozkey-src
+nix flake update nix-mozkey/mozkey-src
 ```
 
 パッケージのバージョンはソース中の `src/version.bzl`（`MOZKEY_RELEASE_VERSION_*`）から自動で読み取ります。
@@ -137,14 +141,16 @@ nix flake update mozkey-src
 
 - fcitx5 エンジンは fcitx/mozc の `src/unix/fcitx5` を Mozc 3.33 系のコミットから取得して Mozkey のツリーに追加しています。
 - fcitx/mozc の fcitx5 エンジンはサーバが要求する遅延コールバック（`Output::Callback`）を実行しないため、Mozkey のデバウンス付きライブ変換が動作しません。`nix/patches/fcitx5-live-conversion.patch` でクライアント側のスケジューラを追加しています。
-- Qt 6.12 の `uic` が `::` で始まるカスタムウィジェット名を受け付けないため、上流の修正と同じ置換を適用しています。
+- Qt 6.12 の `uic` が `::` で始まるカスタムウィジェット名を受け付けないため、上流の修正と同じ置換を適用しています（Mozkey 1.2.0 では上流に修正が入っており実質 no-op。古いリビジョンを指したときのために残しています）。
 - Bazel の依存は `bazel vendor` で固定出力に取り込み、サンドボックス内ではオフラインでビルドします。
 - サーバのインストール先は `/usr/lib/mozkey` から `$out/lib/mozkey` に置換しています。
 
 ## 確認済み環境
 
+Mozkey v1.2.0（`mozkey-src` の既定）で以下を確認しています。
+
 - NixOS 26.11（nixos-unstable）、x86_64-linux、fcitx5 5.1.23
-- Xvfb 上の fcitx5 でアドオン `mozc` がロードされ、`mozc_server` が `$out/lib/mozkey/mozc_server` から起動することを確認
+- Xvfb 上の fcitx5 でアドオン `mozc` がロードされ、Mozkey を既定の入力メソッドにした XIM クライアントからタイプすると `mozc_server` が `$out/lib/mozkey/mozc_server` から起動することを確認
 - Home Manager の `homeModules.default` で `i18n.inputMethod.fcitx5.addons` に追加され、`fcitx5-with-addons`・セッション変数・systemd ユーザーサービスが生成されることを eval で確認
 - 実機の Wayland / X11 セッションでの日本語入力は未検証です
 

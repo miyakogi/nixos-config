@@ -20,16 +20,16 @@
     "mozkey-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795243014,
-        "narHash": "sha256-h7+64+nvQkMd/Biiv1BdE6+4Ean4JbSwpNlZEOVwc48=",
+        "lastModified": 1796268476,
+        "narHash": "sha256-HmQQcy0uPwU0M4LoOJjuy8jKyq5UtN/qmMWYtV6RQy4=",
         "owner": "koyasi777",
         "repo": "mozkey",
-        "rev": "09f7e4529aa21341a392a03c30df5b3b2125cc0c",
+        "rev": "ba398762010647a2f564801d574d3fdffa395470",
         "type": "github"
       },
       "original": {
         "owner": "koyasi777",
-        "ref": "main",
+        "ref": "v1.2.0",
         "repo": "mozkey",
         "type": "github"
       }
