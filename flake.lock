@@ -96,16 +96,16 @@
     "meltype-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795683816,
-        "narHash": "sha256-ljpG9yEnIQro3s2geLv7HsQGQ2BCEFfgHYOrI2ynIqU=",
+        "lastModified": 1795830990,
+        "narHash": "sha256-4/QrPGrFfJ+fqzo+Zm+bn+ifggZ7XiXLl+pCBCl72Xo=",
         "owner": "yksr-melt",
         "repo": "Meltype",
-        "rev": "c850d5eaf5717b3b3ac8c433d96eefc8f8be5420",
+        "rev": "8773c5017a14586798840acb78aefba621855b19",
         "type": "github"
       },
       "original": {
         "owner": "yksr-melt",
-        "ref": "v1.8.0-pre.1",
+        "ref": "v1.8.0-pre.2",
         "repo": "Meltype",
         "type": "github"
       }
