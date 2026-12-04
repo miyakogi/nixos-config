@@ -18,6 +18,12 @@ Always respond in the same language the user used in their message.
 - Write user-facing strings, output messages, and error messages in English, unless the feature specifically requires another language (e.g. localization).
 - Use English for test strings and fixtures unless the test specifically requires another language.
 
+## Shell
+
+- Use fish for interactive shell commands: one-off commands and anything shown to the user to run in their terminal.
+- Use bash for shell scripts, including repository scripts and their `#!/usr/bin/env bash` shebang.
+- Keep the two dialects separate: no bash-only syntax in an interactive fish command, and no fish-only syntax in a script.
+
 ## Commits
 
 - Always write commit messages in English, and keep them concise.
