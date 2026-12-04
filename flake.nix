@@ -82,6 +82,31 @@
         meltype-src = inputs.nix-meltype.inputs.meltype-src;
       };
       meltypeModule = meltypeOutputs.homeModules.default;
+
+      # Meltype reads Zenzai (a llama-server binary and a zenz GGUF) from
+      # MELTYPE_DIR/zenzai.  nix-meltype installs neither even though upstream
+      # ships both in its deb/rpm, so build the directory here and add it to the
+      # package.  The llama-server is a Vulkan build; meltype passes -ngl 0 and
+      # stays on the CPU until ZenzaiDevice is set.  The model comes from
+      # nix-hazkey so that both IMEs share one copy of the same zenz version.
+      meltypeZenzai = pkgs.linkFarm "meltype-zenzai" [
+        {
+          name = "llama-server";
+          path = "${pkgs.llama-cpp.override { vulkanSupport = true; }}/bin/llama-server";
+        }
+        {
+          name = "zenzai.gguf";
+          path = "${inputs.nix-hazkey.packages.${system}.zenzai_v3_2-small}/share/zenzai/zenzai.gguf";
+        }
+      ];
+      # The fcitx5 addon compiles MELTYPE_DIR in, so it has to use this meltype.
+      meltypeFcitx5 = meltypeOutputs.packages.${system}.fcitx5-meltype.override {
+        meltype = meltypeOutputs.packages.${system}.meltype.overrideAttrs (old: {
+          installPhase = old.installPhase + ''
+            ln -s ${meltypeZenzai} $out/lib/meltype/zenzai
+          '';
+        });
+      };
     in
     {
       formatter.x86_64-linux = pkgs.nixfmt;
@@ -99,7 +124,9 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                extraSpecialArgs = { inherit inputs; };
+                extraSpecialArgs = {
+                  inherit inputs meltypeFcitx5;
+                };
 
                 users.miyaco = {
                   imports = [

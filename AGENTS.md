@@ -21,6 +21,7 @@ NixOS + home-manager flake for the single host `nixos-desktop` (x86_64-linux). N
 - home-manager runs as a NixOS module with `useGlobalPkgs` and `useUserPackages`, so the flake exposes no `homeConfigurations`
 - Unfree packages are allowlisted by name in `configuration.nix` (`nixpkgs.config.allowUnfreePredicate`), not with `allowUnfree = true` — add a name there to install another unfree package. home-manager shares this `pkgs` through `useGlobalPkgs`, so the same list covers `home/`
 - `meltypeSrc` applies the patches in `home/patches/` to the `nix-meltype` input, and the module and packages are imported from that patched tree; keep the patches when updating that input
+- `meltypeFcitx5` in `flake.nix` rebuilds the meltype package so that `lib/meltype/zenzai` holds a llama-server (the Vulkan build of `pkgs.llama-cpp`) and the zenz GGUF from `nix-hazkey`; Meltype only runs Zenzai when it finds them there, and nix-meltype installs neither. Keep this wiring when bumping `nix-meltype` or `nix-hazkey`
 
 ## Formatting
 

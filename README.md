@@ -7,7 +7,7 @@ NixOS configuration for a single desktop machine (`nixos-desktop`), with the use
 ## Overview
 
 - **Wayland compositors** — [Hyprland](https://hyprland.org/) and [Niri](https://github.com/niri-wm/niri), both launched through [uwsm](https://github.com/Vladimir-csp/uwsm), sharing the same scripts and per-WM systemd user units (Waybar, idle daemons)
-- **Japanese input** — fcitx5 with [hazkey](https://github.com/aster-void/nix-hazkey), a neural kana-kanji conversion IME, plus meltype
+- **Japanese input** — fcitx5 with [hazkey](https://github.com/aster-void/nix-hazkey), a neural kana-kanji conversion IME, plus meltype with Zenzai
 - **Performance and snapshots** — [scx](https://github.com/sched-ext/scx) via scx-loader, ZRAM swap, and snapper hourly snapshots with btrbk daily backups to a remote host
 - **Gaming and audio** — Steam and Proton-GE via Flatpak with gamescope, MangoHud, lsfg-vk, CoreCtrl with AMD overdrive; PipeWire with ALSA, JACK, and PulseAudio compatibility
 

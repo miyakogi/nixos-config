@@ -2,6 +2,7 @@
   lib,
   inputs,
   pkgs,
+  meltypeFcitx5,
   ...
 }:
 let
@@ -57,7 +58,12 @@ in
   };
   programs.meltype = {
     enable = true;
-    framework.fcitx5.desktopWorkaround = "none";
+    framework.fcitx5 = {
+      desktopWorkaround = "none";
+      # The addon is rebuilt against the meltype that bundles Zenzai,
+      # so that MELTYPE_DIR/zenzai exists at runtime.
+      package = meltypeFcitx5;
+    };
   };
 
   # Keyring
