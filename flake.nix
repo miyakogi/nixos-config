@@ -100,13 +100,29 @@
         }
       ];
       # The fcitx5 addon compiles MELTYPE_DIR in, so it has to use this meltype.
-      meltypeFcitx5 = meltypeOutputs.packages.${system}.fcitx5-meltype.override {
-        meltype = meltypeOutputs.packages.${system}.meltype.overrideAttrs (old: {
-          installPhase = old.installPhase + ''
-            ln -s ${meltypeZenzai} $out/lib/meltype/zenzai
-          '';
-        });
-      };
+      # The patch stops Meltype from treating a terminal as "code" (English
+      # only, Japanese in comments and strings).  The fcitx5 Wayland frontend
+      # passes an empty program name, so an app rule cannot opt a terminal out
+      # and there is no setting to disable it; drop the patch once upstream
+      # adds one.
+      meltypeFcitx5 =
+        (meltypeOutputs.packages.${system}.fcitx5-meltype.override {
+          meltype = meltypeOutputs.packages.${system}.meltype.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./home/patches/meltype-ignore-terminal-trait.patch ];
+            installPhase = old.installPhase + ''
+              ln -s ${meltypeZenzai} $out/lib/meltype/zenzai
+            '';
+          });
+        }).overrideAttrs
+          (_old: {
+            # testterminal asserts that a terminal is put in code mode, which
+            # the patch deliberately removes.  Keep the other tests.
+            checkPhase = ''
+              runHook preCheck
+              ctest --output-on-failure -E '^testterminal$'
+              runHook postCheck
+            '';
+          });
     in
     {
       formatter.x86_64-linux = pkgs.nixfmt;
