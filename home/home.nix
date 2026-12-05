@@ -227,6 +227,9 @@ in
       libavif
       pngquant
 
+      # ── Documents ───────────────────────────────────────
+      zathura
+
       # ── Gaming ──────────────────────────────────────────
       gamescope
       lsfg-vk
