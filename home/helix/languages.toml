@@ -5,9 +5,31 @@ typos = { command = "typos-lsp" }
 rust-analyzer.config = { check.command = "clippy" }
 fish-lsp = { command = "fish-lsp", args = ["start"], environment = { "fish_lsp_show_client_popups" = "false" } }
 
+# Helix sends its `config` table back when nixd requests workspace/configuration
+# with section "nixd", so the settings live under config.nixd.
+[language-server.nixd]
+command = "nixd"
+
+[language-server.nixd.config.nixd]
+formatting.command = [ "nixfmt" ]
+
+[language-server.nixd.config.nixd.nixpkgs]
+expr = 'import (builtins.getFlake (toString ~/nixos-config)).inputs.nixpkgs { }'
+
+[language-server.nixd.config.nixd.options.nixos]
+expr = '(builtins.getFlake (toString ~/nixos-config)).nixosConfigurations.nixos-desktop.options'
+
+[language-server.nixd.config.nixd.options.home-manager]
+expr = '(builtins.getFlake (toString ~/nixos-config)).nixosConfigurations.nixos-desktop.options.home-manager.users.type.getSubOptions []'
+
 [[language]]
 name = "rust"
 language-servers = [ "rust-analyzer", "typos" ]
+
+# Helix defaults nix to [ "nil", "nixd" ]; nil is not installed here.
+[[language]]
+name = "nix"
+language-servers = [ "nixd" ]
 
 [[language]]
 name = "python"

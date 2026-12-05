@@ -167,6 +167,7 @@ in
       hyperfine
 
       # ── Linter / Formatter ──────────────────────────────
+      nixfmt
       ruff
       shellharden
       typos
@@ -175,6 +176,7 @@ in
       bash-language-server
       fish-lsp
       lua-language-server
+      nixd
       pyright
       typescript-language-server
       typos-lsp

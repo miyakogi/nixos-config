@@ -135,6 +135,36 @@ function M.setup()
       }
     })
   end
+
+  -- nix
+  if vim.fn.executable('nixd') > 0 then
+    -- Nix expands ~ at evaluation time, so no absolute path is needed.
+    local flake = '(builtins.getFlake (toString ~/nixos-config))'
+    local config = flake .. '.nixosConfigurations.nixos-desktop'
+
+    vim.lsp.enable('nixd')
+    vim.lsp.config('nixd', {
+      flags = lsp_flags,
+      settings = {
+        nixd = {
+          formatting = {
+            command = { 'nixfmt' },
+          },
+          nixpkgs = {
+            expr = 'import ' .. flake .. '.inputs.nixpkgs { }',
+          },
+          options = {
+            nixos = {
+              expr = config .. '.options',
+            },
+            ['home-manager'] = {
+              expr = config .. '.options.home-manager.users.type.getSubOptions []',
+            },
+          },
+        },
+      },
+    })
+  end
 end
 
 return M
