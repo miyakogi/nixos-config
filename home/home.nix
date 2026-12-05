@@ -137,6 +137,8 @@ in
       fzf
       jq
       just
+      nix-output-monitor
+      nvd
       tokei
       trashy
       zmx # terminal session manager

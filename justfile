@@ -1,8 +1,16 @@
 # Build and switch flakes
 default: switch
 
+# Build the system without activating it, then show package changes
 build:
-	nixos-rebuild build --impure --flake .#nixos-desktop
+	#!/usr/bin/env bash
+	set -euo pipefail
+	nixos-rebuild build --impure --flake .#nixos-desktop --log-format internal-json 2>&1 | nom --json
+	nvd diff /run/current-system result
+
+# Show package changes between the running system and the last build
+diff:
+	nvd diff /run/current-system result
 
 # Switch flakes
 switch:
