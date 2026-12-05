@@ -326,6 +326,7 @@ window-rule {
 window-rule {
     match app-id="^ai.opencode.desktop$"
     open-on-workspace "ai"
+    on-xdg-activate "focus"
     open-maximized true
     open-maximized-to-edges false
 }
