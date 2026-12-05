@@ -34,6 +34,16 @@
           effect = "allow";
         }
         {
+          action = "external_directory";
+          resource = "~/nixos-config/*";
+          effect = "allow";
+        }
+        {
+          action = "edit";
+          resource = "~/nixos-config/*";
+          effect = "ask";
+        }
+        {
           action = "shell";
           resource = "sudo *";
           effect = "deny";
