@@ -363,7 +363,11 @@ hl.window_rule({ match = { class = "^io.capacities.app$" }, workspace = "special
 
 -- OpenCode Desktop (AI)
 hl.workspace_rule({ workspace = "special:opencode", gaps_out = { top=120, right=360, bottom=120, left=360 } })
-hl.window_rule({ match = { class = "^ai.opencode.desktop$" }, workspace = "special:opencode" })
+hl.window_rule({
+  match = { class = "^ai.opencode.desktop$" },
+  workspace = "special:opencode",
+  focus_on_activate = true,
+})
 
 -- ScratchTerm
 hl.workspace_rule({ workspace = "special:scratchterm-dp1", gaps_out = { top=120, right=360, bottom=120, left=360 } })
