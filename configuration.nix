@@ -138,6 +138,9 @@ in
       # Defaults !syslog
     '';
   };
+  # hyprlock falls back to /etc/pam.d/su when its own PAM service is
+  # missing, so declare it explicitly.
+  security.pam.services.hyprlock = { };
 
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
