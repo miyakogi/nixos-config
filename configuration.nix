@@ -72,6 +72,10 @@ in
 
     # from cachy-settings
     "kernel.nmi_watchdog" = 0; # disable watchdog
+
+    # zram is the first swap device, so swap to it aggressively.
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
   };
 
   # SystemD
