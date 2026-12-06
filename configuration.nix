@@ -77,6 +77,9 @@ in
   # SystemD
   systemd.sleep.settings.Sleep.SuspendState = "mem mem mem mem mem";
 
+  # / is snapshotted hourly, so log churn inflates every snapshot.
+  services.journald.settings.Journal.SystemMaxUse = "500M";
+
   # ManPages
   documentation.man = {
     enable = true;
