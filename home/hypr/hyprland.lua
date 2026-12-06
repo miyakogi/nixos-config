@@ -376,10 +376,9 @@ hl.window_rule({ match = { class = ".*scratchterm-dp1" }, workspace = "special:s
 hl.window_rule({ match = { class = ".*scratchterm-dp2" }, workspace = "special:scratchterm-dp2" })
 
 -- Browser
-hl.window_rule({ match = { class = "^zen$" },              workspace = "1" })
-hl.window_rule({ match = { class = "^zen-twilight$" },     workspace = "1" })
-hl.window_rule({ match = { class = "^app.zen_browser.zen$" }, workspace = "1" })
-hl.window_rule({ match = { class = "^zen-main$" },         workspace = "1" })
+hl.window_rule({ match = { class = "^zen$" },              workspace = "1", focus_on_activate = true })
+hl.window_rule({ match = { class = "^app.zen_browser.zen$" }, workspace = "1", focus_on_activate = true })
+hl.window_rule({ match = { class = "^zen-main$" },         workspace = "1", focus_on_activate = true })
 hl.window_rule({ match = { class = "^firefox$" },          workspace = "1" })
 hl.window_rule({ match = { class = "^firefox-sub$" },      workspace = "11" })
 hl.window_rule({ match = { class = "^org.mozilla.firefox$" }, workspace = "11" })
