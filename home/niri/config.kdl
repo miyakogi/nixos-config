@@ -303,6 +303,7 @@ window-rule {
     match app-id="^zen$"
     match app-id="^zen-main$"
     match app-id="^app.zen_browser.zen$"
+    on-xdg-activate "focus"
     open-maximized true
     open-on-workspace "main"
 }
