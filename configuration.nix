@@ -325,10 +325,10 @@ in
         onCalendar = "daily";
         settings = {
           stream_compress = "zstd";
-          snapshot_preserve = "3d";
-          snapshot_preserve_min = "3d";
-          target_preserve = "3d";
-          target_preserve_min = "3d";
+          snapshot_preserve = "7d";
+          snapshot_preserve_min = "2d";
+          target_preserve = "7d 4w";
+          target_preserve_min = "2d";
           ssh_identity = "/root/.ssh/id_ed25519";
           ssh_user = "root";
           volume = {
