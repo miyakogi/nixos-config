@@ -263,6 +263,12 @@ in
   };
 
   # Backup
+  # Monthly scrub. Subvolumes on the same device are deduped by the module.
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "monthly";
+  };
+
   services.snapper = {
     snapshotInterval = "hourly";
     cleanupInterval = "1d";
