@@ -614,6 +614,35 @@ in
         ];
       };
     };
+    # Keep unused containers, networks, and images from piling up. The
+    # filter keeps images from the last 30 days, so recent rollback tags
+    # survive. `docker system prune` only drops dangling build cache, so
+    # the rest is pruned by docker-builder-prune below.
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+      flags = [
+        "--all"
+        "--filter"
+        "until=720h"
+      ];
+    };
+  };
+
+  # This machine builds Misskey images regularly, and the build cache
+  # grows to 100G+ without a bound.
+  systemd.services.docker-builder-prune = {
+    description = "Prune Docker build cache older than 30 days";
+    serviceConfig.Type = "oneshot";
+    script = "${pkgs.docker}/bin/docker builder prune -f -a --filter until=720h";
+  };
+
+  systemd.timers.docker-builder-prune = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      Persistent = true;
+    };
   };
 
   # voicevox service for discord tts bots
