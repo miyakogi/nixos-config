@@ -562,6 +562,9 @@ in
         "nix-command"
         "flakes"
       ];
+      # Keep dev-shell outputs alive across GC for nix-direnv.
+      keep-outputs = true;
+      keep-derivations = true;
     };
     # Auto-run GC
     gc = {
