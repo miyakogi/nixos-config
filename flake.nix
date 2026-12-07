@@ -23,7 +23,7 @@
     nix-meltype = {
       url = "github:aster-void/nix-meltype";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0-pre.2";
+      inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0";
     };
     sweet-ime = {
       url = "github:frost-1256/sweet-ime/v1.6.1";
@@ -71,6 +71,10 @@
           # Meltype 1.8.0 moved <Version> from src/Meltype.Core/Meltype.Core.csproj
           # to src/Directory.Build.props; nix-meltype only reads the csproj.
           ./home/patches/nix-meltype-version-props.patch
+          # Meltype 1.8.0 targets net11.0 and names the NativeAOT shared library
+          # libMeltypeNative.so; nix-meltype pins the .NET 10 SDK and installs
+          # MeltypeNative.so.
+          ./home/patches/nix-meltype-dotnet-11.patch
         ];
       };
       # Import the patched flake so that the module and the packages it installs
@@ -101,10 +105,10 @@
       ];
       # The fcitx5 addon compiles MELTYPE_DIR in, so it has to use this meltype.
       # The patch stops Meltype from treating a terminal as "code" (English
-      # only, Japanese in comments and strings).  The fcitx5 Wayland frontend
-      # passes an empty program name, so an app rule cannot opt a terminal out
-      # and there is no setting to disable it; drop the patch once upstream
-      # adds one.
+      # only, Japanese in comments and strings).  Meltype 1.8.0 added a General
+      # app profile for terminals, but it keys off the program name, which the
+      # fcitx5 Wayland frontend does not pass; drop the patch once upstream
+      # lets that case be configured without one.
       meltypeFcitx5 =
         (meltypeOutputs.packages.${system}.fcitx5-meltype.override {
           meltype = meltypeOutputs.packages.${system}.meltype.overrideAttrs (old: {

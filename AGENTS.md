@@ -21,7 +21,7 @@ NixOS + home-manager flake for the single host `nixos-desktop` (x86_64-linux). N
 - home-manager runs as a NixOS module with `useGlobalPkgs` and `useUserPackages`, so the flake exposes no `homeConfigurations`
 - Unfree packages are allowlisted by name in `configuration.nix` (`nixpkgs.config.allowUnfreePredicate`), not with `allowUnfree = true` — add a name there to install another unfree package. home-manager shares this `pkgs` through `useGlobalPkgs`, so the same list covers `home/`
 - `meltypeSrc` applies the patches in `home/patches/` to the `nix-meltype` input, and the module and packages are imported from that patched tree; keep the patches when updating that input
-- `meltypeCoreSrc` applies `home/patches/meltype-ignore-terminal-trait.patch` to the Meltype source so that terminals are not forced into code mode (the fcitx5 Wayland frontend passes no program name, so app rules cannot opt out); drop the patch when upstream ships a setting for it
+- `meltypeFcitx5` applies `home/patches/meltype-ignore-terminal-trait.patch` to the Meltype source so that terminals are not forced into code mode (the fcitx5 Wayland frontend passes no program name, so app rules cannot opt out). Meltype 1.8.0 added a General app profile for terminals, but it still keys off the program name, so the patch stays; drop it when upstream lets that case be configured without one
 - `meltypeFcitx5` in `flake.nix` rebuilds the meltype package so that `lib/meltype/zenzai` holds a llama-server (the Vulkan build of `pkgs.llama-cpp`) and the zenz GGUF from `nix-hazkey`; Meltype only runs Zenzai when it finds them there, and nix-meltype installs neither. Keep this wiring when bumping `nix-meltype` or `nix-hazkey`
 
 ## Formatting
