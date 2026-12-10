@@ -9,7 +9,7 @@
     # `github:koyasi777/mozkey/<rev>`), run `nix flake update mozkey-src`, then
     # regenerate the two fixed-output hashes in nix/package.nix (see README.md).
     mozkey-src = {
-      url = "github:koyasi777/mozkey/v1.2.0";
+      url = "github:koyasi777/mozkey/v1.3.0";
       flake = false;
     };
 

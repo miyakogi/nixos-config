@@ -111,11 +111,11 @@ result/
 
 ## バージョンの切り替え
 
-`mozkey-src` はリリースタグ `v1.2.0` に固定しています（`nix flake update` ではこの入力は動きません）。別のリリースやリビジョンに切り替える場合は、`nix-mozkey` 側の `flake.nix` で `mozkey-src` の URL を書き換えます。
+`mozkey-src` はリリースタグ `v1.3.0` に固定しています（`nix flake update` ではこの入力は動きません）。別のリリースやリビジョンに切り替える場合は、`nix-mozkey` 側の `flake.nix` で `mozkey-src` の URL を書き換えます。
 
 ```nix
 mozkey-src = {
-  url = "github:koyasi777/mozkey/v1.2.0";
+  url = "github:koyasi777/mozkey/v1.3.0";
   flake = false;
 };
 ```
@@ -137,22 +137,24 @@ nix flake update nix-mozkey/mozkey-src
 
 どちらも一度 `lib.fakeHash` に戻して `nix build .#fcitx5-mozkey` を実行すると、Nix が実際のハッシュをエラーに表示します。その値に更新して再ビルドしてください。`fcitx-mozc-src` を 3.33 系から大きく外れた Mozc に合わせる場合は、fcitx5 エンジンのコミットも更新が必要です。
 
+なお、vendor の `MODULE.bazel.lock` は生成した Bazel のバージョンとビルド時のバージョンが一致しないと検証で失敗します（レジストリのチェックサムや拡張ダイジェストがバージョン依存のため）。この flake を別の nixpkgs と組み合わせて使う場合（`inputs.nixpkgs.follows` など）は、利用側の nixpkgs の Bazel で vendor を再生成し、ハッシュを合わせてください。v1.3.0 では、依存関係が v1.2.0 から不変だったため vendor・daily 辞書の両ハッシュは変わっていません。
+
 ## 実装メモ
 
 - fcitx5 エンジンは fcitx/mozc の `src/unix/fcitx5` を Mozc 3.33 系のコミットから取得して Mozkey のツリーに追加しています。
 - fcitx/mozc の fcitx5 エンジンはサーバが要求する遅延コールバック（`Output::Callback`）を実行しないため、Mozkey のデバウンス付きライブ変換が動作しません。`nix/patches/fcitx5-live-conversion.patch` でクライアント側のスケジューラを追加しています。
-- Qt 6.12 の `uic` が `::` で始まるカスタムウィジェット名を受け付けないため、上流の修正と同じ置換を適用しています（Mozkey 1.2.0 では上流に修正が入っており実質 no-op。古いリビジョンを指したときのために残しています）。
+- Qt 6.12 の `uic` が `::` で始まるカスタムウィジェット名を受け付けないため、上流の修正と同じ置換を適用しています（Mozkey 1.3.0 では上流に修正が入っており実質 no-op。古いリビジョンを指したときのために残しています）。
 - Bazel の依存は `bazel vendor` で固定出力に取り込み、サンドボックス内ではオフラインでビルドします。
 - サーバのインストール先は `/usr/lib/mozkey` から `$out/lib/mozkey` に置換しています。
 
 ## 確認済み環境
 
-Mozkey v1.2.0（`mozkey-src` の既定）で以下を確認しています。
+Mozkey v1.3.0（`mozkey-src` の既定）で以下を確認しています。
 
-- NixOS 26.11（nixos-unstable）、x86_64-linux、fcitx5 5.1.23
-- Xvfb 上の fcitx5 でアドオン `mozc` がロードされ、Mozkey を既定の入力メソッドにした XIM クライアントからタイプすると `mozc_server` が `$out/lib/mozkey/mozc_server` から起動することを確認
-- Home Manager の `homeModules.default` で `i18n.inputMethod.fcitx5.addons` に追加され、`fcitx5-with-addons`・セッション変数・systemd ユーザーサービスが生成されることを eval で確認
-- 実機の Wayland / X11 セッションでの日本語入力は未検証です
+- `nix build .#fcitx5-mozkey` でパッケージ（`mozc_server` / `mozc_tool` / `fcitx5-mozc.so`）がビルドできること
+- ルートの flake で `just build`（`nixos-rebuild build`）が通ること
+
+v1.2.0 では Xvfb 上の fcitx5 でアドオン `mozc` がロードされ、`mozc_server` が `$out/lib/mozkey/mozc_server` から起動することも確認していましたが、v1.3.0 では未実施です。実機の Wayland / X11 セッションでの日本語入力は未検証です。
 
 ## ライセンス
 
