@@ -11,7 +11,8 @@ local colWidth = "0.5"
 local theme = require("kanagawa-dragon")
 
 -- *** Environment ***
-hl.env("TERMINAL", "rio")
+hl.env("TERMINAL", "odango")
+hl.env("TERMINAL2", "rio")
 hl.env("DRI_PRIME", "1")
 
 -- *** Monitors ***
@@ -183,6 +184,7 @@ hl.animation({ leaf = "workspaces",  enabled = true,  speed = 1.2,  bezier = "Li
 -- https://wiki.hypr.land/Configuring/Basics/Binds/
 
 hl.bind(mainMod .. " + RETURN",        hl.dsp.exec_cmd("setsid " .. run .. " -- setsid terminal"))
+hl.bind(mainMod .. " + SHIFT + RETURN",        hl.dsp.exec_cmd("setsid " .. run .. " -- setsid $TERMINAL2"))
 hl.bind(mainMod .. " + Q",             hl.dsp.window.close())
 hl.bind(mainMod .. " + W",             hl.dsp.window.close())
 hl.bind(mainMod .. " + SHIFT + E",     hl.dsp.exec_cmd(run .. " -- leave"))
