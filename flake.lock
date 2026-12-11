@@ -342,11 +342,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796932995,
-        "narHash": "sha256-cmHaaLmP3zjfioO2eG7C029bXpjs3UL94bRlS9xVLjQ=",
+        "lastModified": 1796975466,
+        "narHash": "sha256-5SyPhxB9K3+Tpxi0RwkFqU2sxUzA/EZeZkrwgeKWNrI=",
         "owner": "frost-1256",
         "repo": "odango",
-        "rev": "4fe2a9d86c89b02dcc24391df50e1cd5d68cce61",
+        "rev": "6e9258e20f59476708570df149daf0fa07786231",
         "type": "github"
       },
       "original": {
