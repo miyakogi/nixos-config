@@ -26,7 +26,7 @@
       font-style-bold-italic = "Medium";
 
       theme = "mikado";
-      background-opacity = 0.98;
+      background-opacity = 0.92;
 
       command = "fish";
 
