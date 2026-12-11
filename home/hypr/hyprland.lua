@@ -353,6 +353,9 @@ hl.window_rule({
   focus_on_activate = true,
 })
 
+-- Terminal Emulator
+hl.window_rule({ match = { class = "^dtty$" }, opacity = 0.85 })
+
 -- ScratchTerm
 hl.workspace_rule({ workspace = "special:scratchterm-dp1", gaps_out = { top=120, right=360, bottom=120, left=360 } })
 hl.workspace_rule({ workspace = "special:scratchterm-dp2", gaps_out = { top=120, right=240, bottom=120, left=240 } })
