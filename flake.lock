@@ -33,6 +33,22 @@
         "type": "github"
       }
     },
+    "glry": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/glry",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/glry",
+        "type": "path"
+      },
+      "parent": []
+    },
     "helix": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -341,6 +357,7 @@
     },
     "root": {
       "inputs": {
+        "glry": "glry",
         "helix": "helix",
         "home-manager": "home-manager",
         "niri-src": "niri-src",

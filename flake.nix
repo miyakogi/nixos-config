@@ -35,6 +35,10 @@
       url = "path:./flakes/weazystroke";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    glry = {
+      url = "path:./flakes/glry";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     helix = {
       url = "github:helix-editor/helix";
     };
