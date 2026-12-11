@@ -228,6 +228,7 @@ in
       imv
       libavif
       pngquant
+      swayimg
 
       # ── Documents ───────────────────────────────────────
       zathura
