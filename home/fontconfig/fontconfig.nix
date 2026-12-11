@@ -7,6 +7,9 @@
     noto-fonts
     noto-fonts-cjk-sans
     nerd-fonts.symbols-only
+
+    # viewer / manager
+    font-manager
   ];
 
   fonts.fontconfig.enable = true;
