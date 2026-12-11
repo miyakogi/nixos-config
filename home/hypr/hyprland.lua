@@ -220,9 +220,6 @@ hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(
 -- sklauncher
 hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(run .. " -- launch-menu"))
 
--- *** Notification ***
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("swaync-client --toggle-panel"))
-
 -- Move focus with mainMod + vim keys / arrow keys
 -- hl.bind(mainMod .. " + " .. left,  hl.dsp.focus({ direction = "l" }))
 -- hl.bind(mainMod .. " + " .. right, hl.dsp.focus({ direction = "r" }))
@@ -412,3 +409,23 @@ hl.window_rule({ match = { class = "^XEyes$" },                      float = tru
 hl.layer_rule({ match = { namespace = "qs-desktop" }, order = 1 })
 
 -- *** Plugins ***
+hl.config({
+  plugin = {
+    scrolloverview = {
+      -- ScrollOverview: niri-like overview that zooms out all workspaces.
+      -- The plugin .so is built and loaded by home-manager (see hypr.nix);
+      -- the top-left hot corner on DP-1 is handled by waycorner.
+
+      scale         = 0.42,
+      workspace_gap = 60,
+      layout        = "vertical",
+      wallpaper = 2,
+      blur      = false, -- crushes when enabled
+      shadow    = { enabled = true },
+    },
+  },
+})
+
+hl.bind(mainMod .. " + Space", function()
+  hl.plugin.scrolloverview.overview("toggle all")
+end)

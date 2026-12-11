@@ -113,6 +113,23 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # Top-left hot corner (DP-1) that opens the ScrollOverview overview;
+  # the corner/command itself is configured in home/hypr/hypr.nix.
+  systemd.user.services.waycorner-hyprland = {
+    Unit = {
+      Description = "Hot Corners for Hyprland";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      ConditionEnvironment = "XDG_CURRENT_DESKTOP=Hyprland";
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.waycorner}/bin/waycorner";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   systemd.user.services.swayidle-niri = {
     Unit = {
       Description = "Idle/Sleep Control for Niri";
