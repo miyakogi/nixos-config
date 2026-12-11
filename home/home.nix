@@ -260,6 +260,7 @@ in
       # ── Flake Packages ──────────────────────────────────
       # without pkgs prefix: packages from inputs.* go here
       # example: inputs.<name>.packages.${system}.default
+      inputs.odango.packages.${system}.default
     ];
 
   imports = [

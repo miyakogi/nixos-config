@@ -12,6 +12,9 @@
     nix-flatpak = {
       url = "github:gmodena/nix-flatpak";
     };
+    odango = {
+      url = "github:frost-1256/odango";
+    };
     nix-hazkey = {
       url = "github:aster-void/nix-hazkey";
       inputs.nixpkgs.follows = "nixpkgs";
