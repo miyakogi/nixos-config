@@ -78,5 +78,19 @@
       type = "Application";
       exec = "ghostty --class=herdr.herdr -e herdr";
     };
+    # dtty (SDL) otherwise holds a Wayland idle inhibitor, blocking swayidle
+    "dtty" = {
+      name = "dtty";
+      genericName = "Terminal";
+      comment = "Simple terminal emulator on libghostty-vt";
+      type = "Application";
+      icon = "utilities-terminal";
+      exec = "env SDL_VIDEO_ALLOW_SCREENSAVER=1 dtty";
+      categories = [
+        "System"
+        "TerminalEmulator"
+      ];
+      settings.Keywords = "terminal;shell;pty;";
+    };
   };
 }
