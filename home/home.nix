@@ -262,6 +262,7 @@ in
       # example: inputs.<name>.packages.${system}.default
       inputs.odango.packages.${system}.default
       inputs.glry.packages.${system}.default
+      inputs.dtty.packages.${system}.dtty
     ];
 
   imports = [

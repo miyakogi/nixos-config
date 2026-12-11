@@ -39,6 +39,10 @@
       url = "path:./flakes/glry";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dtty = {
+      url = "path:./flakes/dtty";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     helix = {
       url = "github:helix-editor/helix";
     };

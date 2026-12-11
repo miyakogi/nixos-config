@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "dtty": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/dtty",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/dtty",
+        "type": "path"
+      },
+      "parent": []
+    },
     "fcitx-mozc-src": {
       "flake": false,
       "locked": {
@@ -357,6 +373,7 @@
     },
     "root": {
       "inputs": {
+        "dtty": "dtty",
         "glry": "glry",
         "helix": "helix",
         "home-manager": "home-manager",
