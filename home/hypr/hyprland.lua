@@ -99,8 +99,16 @@ hl.config({
     kb_model     = "",
     kb_rules     = "",
     follow_mouse = 1,
+
+    -- mouse / touchpad defaults
+    sensitivity    = 0.0,    -- -1.0 - 1.0, 0 means no modification.
+    accel_profile  = "flat",
+    natural_scroll = true,
+
+    -- keyboard defaults
     repeat_delay = 240,
     repeat_rate  = 42,
+
     touchpad = {
       natural_scroll = true,
     },
@@ -111,34 +119,11 @@ hl.config({
   },
 })
 
--- for CoolerMaster MM720
-hl.device({
-  name           = "cooler-master-technology-inc.-mm720-gaming-mouse",
-  sensitivity    = 0.0,    -- -1.0 - 1.0, 0 means no modification.
-  accel_profile  = "flat",
-  natural_scroll = true,
-})
-
--- for CoolerMaster MM710
-hl.device({
-  name           = "cooler-master-technology-inc.-mm710-gaming-mouse",
-  sensitivity    = 0.0,    -- -1.0 - 1.0, 0 means no modification.
-  accel_profile  = "flat",
-  natural_scroll = true,
-})
-
--- For Glorious Model D
-hl.device({
-  name           = "glorious-model-d",
-  sensitivity    = 0.0,    -- -1.0 - 1.0, 0 means no modification.
-  accel_profile  = "flat",
-  natural_scroll = true,
-})
-
 -- For Perixx Touchpad
 hl.device({
   name                  = "sino-wealth-peripad-506-touchpad",
   sensitivity           = 0.4,
+  accel_profile         = "adaptive", -- the global "flat" above also covers touchpads
   scroll_method         = "2fg",
   disable_while_typing  = false,
   scroll_factor         = 0.5,
