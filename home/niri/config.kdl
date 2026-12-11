@@ -382,6 +382,11 @@ window-rule {
 }
 
 window-rule {
+    match app-id="^dtty$"
+    opacity 0.85
+}
+
+window-rule {
     match is-floating=true
 
     border {
