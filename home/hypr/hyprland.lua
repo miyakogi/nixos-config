@@ -385,10 +385,10 @@ hl.window_rule({ match = { class = "^vesktop$" },  workspace = "14" })
 
 -- Media Player
 hl.window_rule({ match = { class = "^mpv$" }, no_dim = true })
-hl.window_rule({ match = { class = "^[Ss]potify$" },       workspace = "9" })
+hl.window_rule({ match = { class = "^[Ss]potify$" },       workspace = "19" })
 hl.window_rule({ match = { class = "^[Ss]potify$" },       tile = true })
 hl.window_rule({ match = { class = "^[Ss]potify$" },       opacity = 0.97 })
-hl.window_rule({ match = { class = ".*spotify-player" },   workspace = "9" })
+hl.window_rule({ match = { class = ".*spotify-player" },   workspace = "19" })
 
 -- Steam / Proton
 hl.window_rule({ match = { class = "^steam$" },         workspace = "7" })
