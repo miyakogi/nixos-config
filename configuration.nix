@@ -588,6 +588,16 @@ in
         };
       });
     })
+    # Pin capacities to the latest upstream release.
+    (final: prev: {
+      capacities = prev.capacities.overrideAttrs (_: {
+        version = "1.74.9";
+        src = prev.fetchurl {
+          url = "https://web.archive.org/web/20261212011229/https://2vks4.upcloudobjects.com/capacities-desktop-app/Capacities-1.74.9.AppImage";
+          hash = "sha256-nw3wmqu80ql5MckGIwPhZhIakslz5E5m6vKP/6IbyTQ=";
+        };
+      });
+    })
   ];
 
   # Allow unfree software only for these packages, identified by name.

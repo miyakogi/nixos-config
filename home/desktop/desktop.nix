@@ -32,7 +32,7 @@
       comment = "Capacities";
       categories = [ "Education" ];
       mimeType = [ "x-scheme-handler/capacities" ];
-      exec = "capacities --disable-dev-shm-usage --force-device-scale-factor=1.5 --ozone-platform=wayland %U";
+      exec = "capacities --disable-dev-shm-usage --ozone-platform=wayland %U";
       settings.StartupWMClass = "io.capacities.app";
     };
     "ai.opencode.desktop" = {
