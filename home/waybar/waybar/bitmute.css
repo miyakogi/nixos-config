@@ -7,9 +7,9 @@
 @define-color cyan            #688891;
 @define-color blue            #68668f;
 @define-color magenta         #966894;
-@define-color white           #8e8e8e;
+@define-color white           #aeaeae;  /* bright white */
 
 @define-color muted           #282828;
 @define-color comment         #494949;
-@define-color subtle          #aeaeae;
+@define-color subtle          #8e8e8e;  /* white */
 @define-color text            @foreground;
