@@ -349,6 +349,12 @@ window-rule {
 }
 
 window-rule {
+    match app-id="steam_proton"
+    geometry-corner-radius 0
+    clip-to-geometry false
+}
+
+window-rule {
     match app-id="^herdr"
     open-maximized true
 }
