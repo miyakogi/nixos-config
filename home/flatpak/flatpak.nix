@@ -40,6 +40,7 @@
       # Game
       "com.valvesoftware.Steam" # Steam
       "com.valvesoftware.Steam.CompatibilityTool.Proton-GE" # Proton-GE
+      "com.usebottles.bottles" # Bottles
 
       # Others
       "com.obsproject.Studio" # OBS
