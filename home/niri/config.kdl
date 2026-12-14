@@ -84,6 +84,9 @@ spawn-sh-at-startup "app2unit -s b -t service -- hyprpaper -c ~/.config/niri/hyp
 // Capacities (memo)
 spawn-sh-at-startup "app2unit -s b -t service -- capacities --ozone-platform=wayland"
 
+// HelixNotes (memo)
+spawn-sh-at-startup "app2unit -s b -t service -- helixnotes"
+
 // OpenCode Desktop (AI)
 spawn-sh-at-startup "app2unit -s b -t service -- opencode-desktop --force-device-scale-factor=1.75 --ozone-platform=wayland --disable-smooth-scrolling"
 
@@ -320,6 +323,7 @@ window-rule {
 window-rule {
     match app-id="^Capacities$"
     match app-id="^io.capacities.app$"
+    match app-id="^helixnotes$"
     open-on-workspace "memo"
     default-column-width { proportion 0.8; }
     open-maximized-to-edges false
