@@ -263,6 +263,7 @@ in
       inputs.odango.packages.${system}.default
       inputs.glry.packages.${system}.default
       inputs.dtty.packages.${system}.dtty
+      inputs.helixnotes.packages.${system}.default
     ];
 
   imports = [

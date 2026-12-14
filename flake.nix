@@ -46,6 +46,10 @@
     helix = {
       url = "github:helix-editor/helix";
     };
+    helixnotes = {
+      url = "github:miyakogi/helixnotes?ref=feat/backlinks-panel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     waybar = {
       url = "github:Alexays/Waybar";
     };
