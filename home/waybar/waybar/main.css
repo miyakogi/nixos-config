@@ -50,7 +50,7 @@ window#waybar.sub {
 }
 
 #workspaces button {
-  background-color: @muted;
+  background-color: @comment;
   border-radius: 2rem;
   padding: 0rem 0.55rem;
   margin: 0rem 0.35rem;
