@@ -495,16 +495,16 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797307041,
-        "narHash": "sha256-pdrK19q/hG0MiJ39HpcuaxJtZim5VXC0RWP6iSO+S5I=",
+        "lastModified": 1797311068,
+        "narHash": "sha256-xFpk0sQp7Oi4YgGOjW56k1jaGGAe8/Xtz7SVyPeA6ic=",
         "owner": "frost-1256",
         "repo": "sweet-ime",
-        "rev": "dbf9c908dc85a07ebd351d60b6d9f8158a96b3f2",
+        "rev": "4dd032d8dbe523ac20fcac05882c57470e95de20",
         "type": "github"
       },
       "original": {
         "owner": "frost-1256",
-        "ref": "v2.3.0",
+        "ref": "v2.3.1",
         "repo": "sweet-ime",
         "type": "github"
       }
