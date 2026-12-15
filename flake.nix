@@ -29,7 +29,7 @@
       inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0";
     };
     sweet-ime = {
-      url = "github:frost-1256/sweet-ime/v2.2.0";
+      url = "github:frost-1256/sweet-ime/v2.3.0";
     };
     weazystroke = {
       url = "path:./flakes/weazystroke";
