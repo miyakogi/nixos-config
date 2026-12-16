@@ -24,7 +24,7 @@
 }:
 
 let
-  version = "0.3.0";
+  version = "0.3.2";
 
   # Upstream ships a static binary (libghostty-vt and SDL3 linked in) that
   # only needs fontconfig and FreeType at runtime, so packaging the
@@ -32,11 +32,11 @@ let
   targets = {
     x86_64-linux = {
       arch = "amd64";
-      hash = "sha256-PvajRIYZEZ3eXTlCw3ieowknAEjGWDFtXA4ClZuThWE=";
+      hash = "sha256-5nQP2UqR7r4xM4ZKKyu8fSj1w1nWPJl+thcnIXuSC84=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-oInj++ZYFfngOuOyl87QnFP1MNXn7SvsK9TZH4ZnQmw=";
+      hash = "sha256-BuKQHajhOzaJq59y3sm8x5Mj0gISTOtY1yMY1UC44bU=";
     };
   };
 
