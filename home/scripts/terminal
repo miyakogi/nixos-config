@@ -6,7 +6,6 @@ Run default terminal.
 
 Available options:
   - alacritty
-  - dtty
   - foot
   - ghostty
   - kitty
@@ -53,10 +52,6 @@ case "$_term" in
     ;;
   wezterm)
     cmd+=(start --always-new-process)
-    ;;
-  dtty)
-    # dtty (SDL) otherwise holds a Wayland idle inhibitor, blocking swayidle
-    cmd=(env SDL_VIDEO_ALLOW_SCREENSAVER=1 "${cmd[@]}")
     ;;
   *)
     ;;
