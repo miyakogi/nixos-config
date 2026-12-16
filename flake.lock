@@ -110,11 +110,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797297365,
-        "narHash": "sha256-rPRubFomvNLscJaIFJdqjvRwC+RT3zhCFiHD2ldACqQ=",
+        "lastModified": 1797411204,
+        "narHash": "sha256-Bzq+O6pXfAiBDD5a3ctEZVrj0cZdbIyrvEnjUjDQ/VM=",
         "owner": "miyakogi",
         "repo": "helixnotes",
-        "rev": "bcd917561c50527265c8b624da4b2090d788894f",
+        "rev": "d43340b823c47091a55f7935a76475d1d7b983dd",
         "type": "github"
       },
       "original": {
