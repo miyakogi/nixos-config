@@ -4,8 +4,9 @@ if set -q ZELLIJ
 end
 
 # Neovim cannot read odango's terminfo (larger than unibilium's 4 KiB buffer),
-# so reset the cursor style to the terminal default on exit.
-if test "$TERM" = xterm-odango
+# and inside herdr (TERM=xterm-256color) its terminfo resets the cursor to block.
+# Reset the cursor style to the terminal default on exit in both cases.
+if test "$TERM" = xterm-odango; or set -q HERDR_ENV
   set -gx NVIM_TERMDEFS '{"reset_cursor_style":"\u001b[0 q"}'
 end
 
