@@ -38,8 +38,8 @@
     "ai.opencode.desktop" = {
       name = "OpenCode (Desktop)";
       type = "Application";
-      icon = "opencode-desktop";
-      exec = "opencode-desktop --force-device-scale-factor=1.75 --ozone-platform=wayland --disable-smooth-scrolling";
+      icon = "ai.opencode.desktop";
+      exec = "opencode-desktop";
     };
     # GMetronome (flatpak)
     "org.gnome.gitlab.dqpb.GMetronome" = {

@@ -80,7 +80,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd(run .. " -s b -t service -a capacities -- capacities --ozone-platform=wayland")
 
   -- OpenCode Desktop (AI)
-  hl.exec_cmd(run .. " -s b -t service -- opencode-desktop --force-device-scale-factor=1.75 --ozone-platform=wayland --disable-smooth-scrolling")
+  hl.exec_cmd(run .. " -s b -t service -- opencode-desktop")
 end)
 
 -- *** Cursor Theme ***

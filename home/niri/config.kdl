@@ -88,7 +88,7 @@ spawn-sh-at-startup "app2unit -s b -t service -- capacities --ozone-platform=way
 spawn-sh-at-startup "app2unit -s b -t service -- helixnotes"
 
 // OpenCode Desktop (AI)
-spawn-sh-at-startup "app2unit -s b -t service -- opencode-desktop --force-device-scale-factor=1.75 --ozone-platform=wayland --disable-smooth-scrolling"
+spawn-sh-at-startup "app2unit -s b -t service -- opencode-desktop"
 
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:

@@ -359,7 +359,11 @@ in
   };
 
   # dynamic link
-  programs.nix-ld.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    # New native OpenCode Desktop downloads its browser and Office preview engines at runtime.
+    libraries = pkgs.opencode-desktop.passthru.nixLdLibraries;
+  };
 
   # Flatpak
   services.flatpak.enable = true;
@@ -597,6 +601,12 @@ in
           hash = "sha256-nw3wmqu80ql5MckGIwPhZhIakslz5E5m6vKP/6IbyTQ=";
         };
       });
+    })
+    # Temporary until NixOS/nixpkgs#603606 lands in nixos-unstable.
+    # Drop this overlay and pkgs/opencode* after updating nixpkgs.
+    (final: prev: {
+      opencode = final.callPackage ./pkgs/opencode/package.nix { };
+      opencode-desktop = final.callPackage ./pkgs/opencode-desktop/package.nix { };
     })
   ];
 
