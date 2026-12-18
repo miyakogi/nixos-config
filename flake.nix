@@ -61,6 +61,15 @@
       url = "github:niri-wm/niri/af0f7f382300633a8fe672a8306c4c9215f3a5b0";
       flake = false;
     };
+    # dsh source pinned to an upstream release tag so nixpkgs does not gate
+    # updates. To bump: change the rev to the commit of the new
+    # `dsh-v<version>` tag, run `nix flake lock --update-input dsh-src`,
+    # then update version and the pnpmDeps hash in
+    # pkgs/deepseek-harness/package.nix and check the patch there.
+    dsh-src = {
+      url = "github:deepseek-ai/deepseek-harness/22a53e17f6b4c38096bfa655da76c46f2f9887b3";
+      flake = false;
+    };
   };
 
   outputs =

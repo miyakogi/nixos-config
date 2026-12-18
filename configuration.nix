@@ -608,6 +608,16 @@ in
       opencode = final.callPackage ./pkgs/opencode/package.nix { };
       opencode-desktop = final.callPackage ./pkgs/opencode-desktop/package.nix { };
     })
+    # Build dsh from the upstream release pinned in flake.nix instead of the
+    # nixpkgs release. Bumping dsh-src also requires updating version and the
+    # pnpmDeps hash in pkgs/deepseek-harness/package.nix, and checking the
+    # patch there.
+    (final: prev: {
+      deepseek-harness = final.callPackage ./pkgs/deepseek-harness/package.nix {
+        src = inputs.dsh-src;
+        rev = inputs.dsh-src.rev;
+      };
+    })
   ];
 
   # Allow unfree software only for these packages, identified by name.

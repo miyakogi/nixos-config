@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "dsh-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797504339,
+        "narHash": "sha256-TdKJ3hVAZJ98WFANd0FyX0HYNCOEkDkWkXp0/8anEDs=",
+        "owner": "deepseek-ai",
+        "repo": "deepseek-harness",
+        "rev": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "deepseek-ai",
+        "repo": "deepseek-harness",
+        "rev": "22a53e17f6b4c38096bfa655da76c46f2f9887b3",
+        "type": "github"
+      }
+    },
     "fcitx-mozc-src": {
       "flake": false,
       "locked": {
@@ -397,6 +414,7 @@
     },
     "root": {
       "inputs": {
+        "dsh-src": "dsh-src",
         "glry": "glry",
         "helix": "helix",
         "helixnotes": "helixnotes",
