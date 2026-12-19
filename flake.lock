@@ -111,16 +111,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797430558,
-        "narHash": "sha256-2zRlP2ERfg8D0eQSEAXKu6aFXO+qlhugFqrQ8ISDzfM=",
+        "lastModified": 1797666008,
+        "narHash": "sha256-XhfQ7q9nqtVWDt2b/5UfEthLO8CExhQIRp1bvY95wKc=",
         "owner": "miyakogi",
         "repo": "helixnotes",
-        "rev": "10583f898eec1db1e0198cf7fbec2228f900903b",
+        "rev": "2fd502388f2ac1f1b88d814a857c65b4ce68fedb",
         "type": "github"
       },
       "original": {
         "owner": "miyakogi",
-        "ref": "feat/backlinks-panel",
+        "ref": "miyaco",
         "repo": "helixnotes",
         "type": "github"
       }
