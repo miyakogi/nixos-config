@@ -8,6 +8,9 @@
     mutableSettings = true;
     settings = {
       default_agent = "plan";
+      instructions = [
+        "~/.agents/AGENTS.local.md"
+      ];
       plugins = [
         "superpowers@git+https://github.com/obra/superpowers.git"
       ];
@@ -31,6 +34,11 @@
         {
           action = "external_directory";
           resource = "~/.config/opencode/*";
+          effect = "allow";
+        }
+        {
+          action = "external_directory";
+          resource = "~/.agents/*";
           effect = "allow";
         }
         {

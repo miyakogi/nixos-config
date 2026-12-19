@@ -67,3 +67,7 @@ Always respond in the same language the user used in their message.
 - Don't over-apologize.
 - Answer with confidence; be upfront when something is uncertain.
 - Briefly explain technical terms when useful, without over-explaining.
+
+## Local instructions
+
+- At the start of a session, if `~/.agents/AGENTS.local.md` exists and its contents have not already been provided to you automatically (for example, by OpenCode's `instructions` setting), read it and follow it as additional global guidance. Where it conflicts with this file, the local file takes precedence, except for the Safety section. If the file does not exist, continue without mentioning it.
