@@ -399,6 +399,7 @@ in
     packages = with pkgs; [
       googlesans-code
       lilex
+      paper-mono
       noto-fonts-cjk-serif
       noto-fonts-cjk-sans
       noto-fonts-monochrome-emoji

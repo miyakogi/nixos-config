@@ -3,6 +3,7 @@
     # font
     googlesans-code
     lilex
+    paper-mono
     ibm-plex
     noto-fonts
     noto-fonts-cjk-sans
