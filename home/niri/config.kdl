@@ -354,6 +354,7 @@ window-rule {
 
 window-rule {
     match app-id="steam_proton"
+    match app-id="steam_app_default"
     geometry-corner-radius 0
     clip-to-geometry false
 }
