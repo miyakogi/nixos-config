@@ -34,6 +34,7 @@ in
     inputs.nixos-hardware.nixosModules.common-gpu-intel
     inputs.nixos-hardware.nixosModules.common-pc-ssd
     inputs.weazystroke.nixosModules.default
+    inputs.ai-memory.nixosModules.default
   ];
 
   # Nix settings
@@ -80,6 +81,14 @@ in
 
   # SystemD
   systemd.sleep.settings.Sleep.SuspendState = "mem mem mem mem mem";
+
+  # Agent memory
+  services.ai-memory = {
+    enable = true;
+    # OpenCode's background service already listens on the default 49374.
+    port = 49375;
+    enableWeb = true;
+  };
 
   # / is snapshotted hourly, so log churn inflates every snapshot.
   services.journald.settings.Journal.SystemMaxUse = "500M";
