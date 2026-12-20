@@ -3,6 +3,7 @@
   inputs,
   pkgs,
   meltypeFcitx5,
+  nixosConfig,
   ...
 }:
 let
@@ -31,6 +32,9 @@ in
       pkgs.guitarix
       pkgs.tone3000
     ];
+    # Point the ai-memory CLI at the service port instead of the default
+    # 49374, which OpenCode's background service already occupies.
+    AI_MEMORY_SERVER_URL = "http://127.0.0.1:${toString nixosConfig.services.ai-memory.port}";
   };
 
   # Input Methods
