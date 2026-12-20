@@ -116,6 +116,15 @@
         source = "turn";
         tree = true;
       };
+      keybinds = {
+        "input.submit" = "ctrl+return";
+        "input.newline" = [
+          "return"
+          "shift+return"
+          "alt+return"
+          "ctrl+j"
+        ];
+      };
       terminal.title = true;
     };
     context = ../agents/AGENTS.md;
