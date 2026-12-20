@@ -206,7 +206,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = opencode.src;
   sourceRoot = "${opencode.src.name}/packages/desktop";
 
-  cargoHash = "sha256-rsctEQaEr2H4wW1eHciJorWE962RkGhBqmwn16axpj0=";
+  cargoHash = "sha256-AyUJf5NMD9+vkC1N0vK5vmvbjJSCjMHz5cmcjbL58jA=";
 
   cargoBuildFlags = [
     "-p"
