@@ -10,7 +10,7 @@
   dbus,
   fetchurl,
   fontconfig,
-  git,
+  gitMinimal,
   lib,
   libGL,
   libdrm,
@@ -28,6 +28,7 @@
   makeBinaryWrapper,
   makeDesktopItem,
   nasm,
+  nix-update-script,
   nspr,
   nss,
   opencode,
@@ -41,67 +42,22 @@
   stdenvNoCC,
   vulkan-loader,
   wayland,
+  writableTmpDirAsHomeHook,
   xcbuild,
-  xz,
+  zig_0_17,
   zstd,
+
+  commandLineArgs ? "",
 }:
 let
   # These values are pinned in packages/desktop/crates/terminal/build_support.rs and build.rs.
   # They are duplicated here because the upstream source is fetched as a fixed-output derivation.
   ghosttyVersion = "1.4.0-main+83fb956";
-  zigVersion = "0.17.0";
   aroccGithub = "git+https://github.com/Vexu/arocc#d0c8c4d9c55daa7ef6e40cf0f630a5b5e900989b";
 
   ghosttyVtTarball = fetchurl {
     url = "https://tip.files.ghostty.org/83fb95624b0439ee660c2679b43b38c8b63769cd/libghostty-vt-source.tar.gz";
     hash = "sha256-7Veum5VYHIjyYU6XbB0/FGwC1EOjwmE5IA653m5kXrQ=";
-  };
-
-  zigArchiveNames = {
-    x86_64-linux = "zig-x86_64-linux-${zigVersion}.tar.xz";
-    aarch64-linux = "zig-aarch64-linux-${zigVersion}.tar.xz";
-    aarch64-darwin = "zig-aarch64-macos-${zigVersion}.tar.xz";
-  };
-
-  zigHashes = {
-    x86_64-linux = "sha256-HL6d+fJ+a3jRTMvKQ7ZwOkBO957xxGPekB1/CI1OICY=";
-    aarch64-linux = "sha256-no0RZh1K471XcCo4MngeI60VHd5XmOFqXM1QP2UjT/g=";
-    aarch64-darwin = "sha256-tgfpuSNHkKAIEWrlvbccYkO4S5+0KlOp5w/eQcBsU2o=";
-  };
-
-  zigMirrors = name: [
-    "https://ziglang.org/download/${zigVersion}/${name}"
-    "https://ziglang.freetls.fastly.net/${name}"
-    "https://pkg.hexops.org/zig/${name}"
-    "https://zigmirror.hryx.net/zig/${name}"
-    "https://zig.linus.dev/zig/${name}"
-  ];
-
-  mkZigArchive =
-    system:
-    let
-      name =
-        zigArchiveNames.${system} or (throw "Unsupported build platform for zig ${zigVersion}: ${system}");
-    in
-    fetchurl {
-      urls = zigMirrors name;
-      hash = zigHashes.${system};
-    };
-
-  zigArchive = mkZigArchive stdenv.buildPlatform.system;
-
-  zigToolchain = stdenvNoCC.mkDerivation {
-    pname = "zig";
-    version = zigVersion;
-    src = zigArchive;
-    nativeBuildInputs = [ xz ];
-    dontConfigure = true;
-    dontBuild = true;
-    dontFixup = true;
-    installPhase = ''
-      mkdir -p "$out"
-      cp -R ./* "$out/"
-    '';
   };
 
   # Pre-fetched Zig global package cache (`p/*.tar.gz`) for libghostty-vt.
@@ -112,8 +68,10 @@ let
     src = ghosttyVtTarball;
 
     nativeBuildInputs = [
-      git
       cacert
+      gitMinimal
+      writableTmpDirAsHomeHook
+      zig_0_17
     ];
 
     impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
@@ -125,17 +83,15 @@ let
     dontFixup = true;
 
     buildPhase = ''
-      export HOME="$TMPDIR"
       export SSL_CERT_FILE="${cacert}/etc/ssl/certs/ca-bundle.crt"
-      export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-cache"
-      mkdir -p "$ZIG_GLOBAL_CACHE_DIR"
+      export ZIG_GLOBAL_CACHE_DIR=$(mktemp -d)
 
       # Mirror fallback matching crates/terminal/build.rs prefetch_arocc.
-      ${zigToolchain}/zig fetch "${aroccGithub}" || true
+      ${lib.getExe zig_0_17} fetch "${aroccGithub}" || true
 
       # `--help` runs full `configure` (resolving all eager + lazy dependencies for these flags)
       # and exits cleanly without compiling object files.
-      ${zigToolchain}/zig build \
+      ${lib.getExe zig_0_17} build \
         -Demit-lib-vt=true \
         -Doptimize=ReleaseFast \
         -Dsimd=true \
@@ -152,7 +108,7 @@ let
 
     installPhase = ''
       mkdir -p "$out/p"
-      cp "$TMPDIR/zig-cache"/p/*.tar.gz "$out/p/"
+      cp "$ZIG_GLOBAL_CACHE_DIR"/p/*.tar.gz "$out/p/"
     '';
 
     outputHashAlgo = "sha256";
@@ -206,7 +162,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = opencode.src;
   sourceRoot = "${opencode.src.name}/packages/desktop";
 
-  cargoHash = "sha256-AyUJf5NMD9+vkC1N0vK5vmvbjJSCjMHz5cmcjbL58jA=";
+  cargoHash = "sha256-QihiECzna19h7SqhFNuKFw7W8L5M3gXu+GMfg56TycA=";
 
   cargoBuildFlags = [
     "-p"
@@ -216,9 +172,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # packages/desktop has no unit/integration tests by repo policy.
   doCheck = false;
 
+  # Use Zig from PATH via build.rs; the zig setup hook must not replace cargoBuildHook.
+  dontUseZigConfigure = true;
+  dontUseZigBuild = true;
+  dontUseZigCheck = true;
+  dontUseZigInstall = true;
+
   nativeBuildInputs = [
     pkg-config
     makeBinaryWrapper
+    zig_0_17
   ]
   ++ lib.optional stdenv.hostPlatform.isx86_64 nasm
   ++ lib.optionals stdenv.hostPlatform.isLinux [
@@ -258,30 +221,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # Use thin LTO + 16 CGUs so local Nix builds don't require fat-LTO's ~10+ GB single-rustc RAM.
     CARGO_PROFILE_RELEASE_LTO = "thin";
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
-    ZIG = "${zigToolchain}/zig";
+    ZIG = lib.getExe zig_0_17;
   };
 
   postPatch = ''
     patchShebangs apps/desktop/scripts scripts
-    # nixpkgs' importCargoLock only vendors [[package]] entries, omitting [[patch.unused]].
-    # Strip unused [patch.crates-io] git patches listed in Cargo.lock so offline Cargo succeeds.
-    awk '
-      /^\[\[patch\.unused\]\]/ { in_unused = 1; next }
-      /^\[\[/ { in_unused = 0 }
-      in_unused && /^name = "/ {
-        sub(/^name = "/, ""); sub(/"$/, "");
-        print
-      }
-    ' Cargo.lock | while IFS= read -r pkg; do
-      sed -i "/^$pkg = { git = /d" Cargo.toml
-    done
   '';
 
   preBuild = ''
     # vendored git workspace crates are flattened to <name>-<version>, so rune-paint/build.rs
     # cannot resolve ../rune-render/src/shaders. Stage the WGSL files inside rune-paint's
     # built-in shaders/ fallback (matching Rune's published .crate layout).
-    vendor_dir="$NIX_BUILD_TOP/$(basename "$cargoDeps")"
+    vendor_dir="$NIX_BUILD_TOP/$(stripHash "$cargoDeps")"
     for paint_dir in "$vendor_dir"/source-*/rune-paint-* "$vendor_dir"/rune-paint-*; do
       [ -d "$paint_dir" ] || continue
       if [ ! -f "$paint_dir/shaders/clip.wgsl" ]; then
@@ -316,26 +267,33 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   postInstall =
-    lib.optionalString stdenv.hostPlatform.isLinux ''
-      for size in 16 22 24 32 48 64 128 256; do
-        install -Dm644 "apps/desktop/assets/icon-prod/linux/$size.png" \
-          "$out/share/icons/hicolor/''${size}x''${size}/apps/ai.opencode.desktop.png"
-      done
-      install -Dm644 apps/desktop/assets/icon-prod/art-512.png \
-        "$out/share/icons/hicolor/512x512/apps/ai.opencode.desktop.png"
+    lib.optionalString stdenv.hostPlatform.isLinux (
+      lib.optionalString (commandLineArgs != "") ''
+        wrapProgram "$out/bin/opencode-desktop" --add-flags ${lib.escapeShellArg commandLineArgs}
+      ''
+      + ''
+        for size in 16 22 24 32 48 64 128 256; do
+          install -Dm644 "apps/desktop/assets/icon-prod/linux/$size.png" \
+            "$out/share/icons/hicolor/''${size}x''${size}/apps/ai.opencode.desktop.png"
+        done
+        install -Dm644 apps/desktop/assets/icon-prod/art-512.png \
+          "$out/share/icons/hicolor/512x512/apps/ai.opencode.desktop.png"
 
-      # Bundled CLI discovered by apps/desktop/src/workspace/servers/sidecar/cli.rs (`find_bundled_cli`).
-      install -Dm755 ${lib.getExe opencode} "$out/share/opencode/opencode-cli"
-      printf '%s\n' "${opencode.version}" > "$out/share/opencode/opencode-cli.version"
+        # Bundled CLI discovered by apps/desktop/src/workspace/servers/sidecar/cli.rs (`find_bundled_cli`).
+        install -Dm755 ${lib.getExe opencode} "$out/share/opencode/opencode-cli"
+        printf '%s\n' "${opencode.version}" > "$out/share/opencode/opencode-cli.version"
 
-      install -Dm644 LICENSE "$out/share/doc/opencode-desktop/LICENSE"
-      install -Dm644 THIRD_PARTY_NOTICES.md "$out/share/doc/opencode-desktop/THIRD_PARTY_NOTICES.md"
-    ''
+        install -Dm644 LICENSE "$out/share/doc/opencode-desktop/LICENSE"
+        install -Dm644 THIRD_PARTY_NOTICES.md "$out/share/doc/opencode-desktop/THIRD_PARTY_NOTICES.md"
+      ''
+    )
     + lib.optionalString stdenv.hostPlatform.isDarwin ''
       app="$out/Applications/OpenCode.app/Contents"
       mkdir -p "$app/MacOS" "$app/Resources"
       mv "$out/bin/opencode-desktop" "$app/MacOS/opencode-desktop"
-      makeWrapper "$app/MacOS/opencode-desktop" "$out/bin/opencode-desktop"
+      makeWrapper "$app/MacOS/opencode-desktop" "$out/bin/opencode-desktop"${
+        lib.optionalString (commandLineArgs != "") " --add-flags ${lib.escapeShellArg commandLineArgs}"
+      }
 
       install -Dm644 apps/desktop/assets/icon-prod/icon.icns "$app/Resources/icon.icns"
       install -Dm755 ${lib.getExe opencode} "$app/Resources/opencode-cli"
@@ -373,9 +331,21 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # directly to DT_RUNPATH after fixupPhase's shrink-rpath so child terminals don't inherit LD_LIBRARY_PATH.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
     patchelf --add-rpath "${lib.makeLibraryPath linuxRuntimeLibs}" "$out/bin/opencode-desktop"
+    if [ -e "$out/bin/.opencode-desktop-wrapped" ]; then
+      patchelf --add-rpath "${lib.makeLibraryPath linuxRuntimeLibs}" "$out/bin/.opencode-desktop-wrapped"
+    fi
   '';
 
-  passthru = lib.optionalAttrs stdenv.hostPlatform.isLinux {
+  passthru = {
+    updateScript = nix-update-script {
+      extraArgs = [
+        "--version"
+        "skip"
+        "--no-src"
+      ];
+    };
+  }
+  // lib.optionalAttrs stdenv.hostPlatform.isLinux {
     # Libraries for NixOS `programs.nix-ld.libraries` to support the optional runtime-downloaded
     # browser (CEF) and Office preview sidecar engines.
     nixLdLibraries = linuxRuntimeLibs ++ linuxEngineLibs;
