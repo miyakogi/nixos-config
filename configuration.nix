@@ -53,6 +53,9 @@ in
   ### Kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # NTSync (lower CPU overhead for Wine/Proton)
+  boot.kernelModules = [ "ntsync" ];
+
   # Kernel parameters
   boot.resumeDevice = "/dev/disk/by-uuid/c08a2aab-4b83-4a85-badb-c112d3228822";
   boot.kernelParams = [
