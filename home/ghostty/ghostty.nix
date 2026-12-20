@@ -7,7 +7,7 @@
     systemd.enable = false;
     settings = {
       font-family = [
-        "Lilex"
+        "Paper Mono"
         "IBM Plex Sans JP"
       ];
       font-size = 16.0;
@@ -50,7 +50,10 @@
 
       quit-after-last-window-closed = false;
 
-      keybind = "ctrl+backspace=text:\\x17";
+      keybind = [
+        "ctrl+backspace=text:\\x17"
+        "ctrl+enter=unbind"
+      ];
     };
   };
   xdg.configFile."ghostty/themes" = {
