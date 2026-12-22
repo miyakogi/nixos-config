@@ -6,7 +6,7 @@
       cargo-new = {
         vcs = "none";
       };
-      "target.x86_64-unknown-linux-gnu" = {
+      target."x86_64-unknown-linux-gnu" = {
         linker = "clang";
         rustflags = [
           "-C"
