@@ -370,6 +370,25 @@ in
     };
   };
 
+  # cargo target dirs are shared build artifacts, so keep them on a nested btrfs
+  # subvolume. Nested subvolumes are excluded from /home snapshots and btrbk
+  # backups, preventing build churn from being pinned or pushed to the backup host.
+  systemd.services.cargo-target-subvolume = {
+    description = "Create btrfs subvolume for Cargo build artifacts";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      if ! ${pkgs.btrfs-progs}/bin/btrfs subvolume show ${config.users.users.miyaco.home}/.cargo-target >/dev/null 2>&1; then
+        ${pkgs.btrfs-progs}/bin/btrfs subvolume create ${config.users.users.miyaco.home}/.cargo-target
+        chown miyaco:users ${config.users.users.miyaco.home}/.cargo-target
+      fi
+    '';
+  };
+
   # dynamic link
   programs.nix-ld = {
     enable = true;
