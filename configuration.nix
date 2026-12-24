@@ -166,7 +166,7 @@ in
   services.scx-loader = {
     enable = true;
     config = {
-      default_sched = "scx_cosmos";
+      default_sched = "scx_flash";
       default_mode = "LowLatency";
       scheds = {
         scx_bpfland = {
