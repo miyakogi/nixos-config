@@ -242,6 +242,89 @@ in
     enable = true;
     package = pkgs.ananicy-cpp;
     rulesProvider = pkgs.ananicy-rules-cachyos;
+    # Treat compiler and linker processes as background load
+    # (nice 16, idle scheduling and IO), matching CachyOS rules for build tools.
+    extraRules = [
+      # Rust
+      {
+        name = "rustc";
+        type = "BG_CPUIO";
+      }
+      # Compiler drivers and GCC internals
+      {
+        name = "gcc";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "g++";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "cc";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "c++";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "cc1";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "cc1plus";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "lto1";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "clang";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "clang++";
+        type = "BG_CPUIO";
+      }
+      # Assemblers and linkers
+      {
+        name = "as";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "collect2";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "ld";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "ld.bfd";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "ld.gold";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "ld.lld";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "lld";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "ld.mold";
+        type = "BG_CPUIO";
+      }
+      {
+        name = "mold";
+        type = "BG_CPUIO";
+      }
+    ];
   };
 
   # ZRAM
