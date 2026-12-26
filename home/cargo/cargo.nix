@@ -21,7 +21,7 @@
           "link-arg=-fuse-ld=mold"
           # Keep each mold invocation from spawning one thread per CPU.
           "-C"
-          "link-arg=-Wl,--threads=2"
+          "link-arg=-Wl,--threads=1"
         ];
       };
       term = {
