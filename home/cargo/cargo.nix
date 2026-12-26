@@ -19,6 +19,9 @@
         rustflags = [
           "-C"
           "link-arg=-fuse-ld=mold"
+          # Keep each mold invocation from spawning one thread per CPU.
+          "-C"
+          "link-arg=-Wl,--threads=2"
         ];
       };
       term = {
