@@ -39,9 +39,13 @@ in
 
   # Nix settings
   nix.settings = {
-    extra-substituters = [ "https://sweet-ime.cachix.org" ];
+    extra-substituters = [
+      "https://sweet-ime.cachix.org"
+      "https://meltype.cachix.org"
+    ];
     extra-trusted-public-keys = [
       "sweet-ime.cachix.org-1:KrnImhtgcdSD1qlYusdBprFJWl/AsgL24H+QUwDZbIY="
+      "meltype.cachix.org-1:6ebYVEN5YbzCI65/He8QbjiSzZPI7tkwni3E3kky9ao="
     ];
   };
 
@@ -697,6 +701,7 @@ in
   # nixpkgs release. Bumping the commit changes the vendor hash: take the `got:`
   # value from the hash mismatch error and paste it here.
   nixpkgs.overlays = [
+    inputs.meltype.overlays.default
     (final: prev: {
       niri = prev.niri.overrideAttrs (old: {
         src = inputs.niri-src;

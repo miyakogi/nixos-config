@@ -26,10 +26,8 @@
       url = "path:./flakes/nix-mozkey";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-meltype = {
-      url = "github:aster-void/nix-meltype";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.meltype-src.url = "github:yksr-melt/Meltype/v1.8.0";
+    meltype = {
+      url = "github:meltype/Meltype/v1.9.0-rc.2";
     };
     sweet-ime = {
       url = "github:frost-1256/sweet-ime/v2.4.0";
@@ -82,60 +80,6 @@
       pkgs = import nixpkgs {
         inherit system;
       };
-
-      meltypeSrc = pkgs.applyPatches {
-        name = "nix-meltype-patcked";
-        src = inputs.nix-meltype.outPath;
-        patches = [
-          ./home/patches/nix-meltype-session-vars.patch
-          # Meltype 1.7.0 moved the NativeAOT project from src/Meltype.Mac.Native to
-          # src/Meltype.Core.CApi; nix-meltype still points at the old path.
-          ./home/patches/nix-meltype-native-project-path.patch
-          # Meltype 1.8.0 moved <Version> from src/Meltype.Core/Meltype.Core.csproj
-          # to src/Directory.Build.props; nix-meltype only reads the csproj.
-          ./home/patches/nix-meltype-version-props.patch
-          # Meltype 1.8.0 targets net11.0 and names the NativeAOT shared library
-          # libMeltypeNative.so; nix-meltype pins the .NET 10 SDK and installs
-          # MeltypeNative.so.
-          ./home/patches/nix-meltype-dotnet-11.patch
-        ];
-      };
-      # Import the patched flake so that the module and the packages it installs
-      # (meltype, fcitx5-meltype) all come from the patched tree. The outputs
-      # function does not use `self`, so an empty set is enough.
-      meltypeOutputs = (import "${meltypeSrc}/flake.nix").outputs {
-        self = { };
-        nixpkgs = inputs.nixpkgs;
-        meltype-src = inputs.nix-meltype.inputs.meltype-src;
-      };
-      meltypeModule = meltypeOutputs.homeModules.default;
-
-      # Meltype reads Zenzai (a llama-server binary and a zenz GGUF) from
-      # MELTYPE_DIR/zenzai.  nix-meltype installs neither even though upstream
-      # ships both in its deb/rpm, so build the directory here and add it to the
-      # package.  The llama-server is a Vulkan build; meltype passes -ngl 0 and
-      # stays on the CPU until ZenzaiDevice is set.  The model comes from
-      # nix-hazkey so that both IMEs share one copy of the same zenz version.
-      meltypeZenzai = pkgs.linkFarm "meltype-zenzai" [
-        {
-          name = "llama-server";
-          path = "${pkgs.llama-cpp.override { vulkanSupport = true; }}/bin/llama-server";
-        }
-        {
-          name = "zenzai.gguf";
-          path = "${inputs.nix-hazkey.packages.${system}.zenzai_v3_2-small}/share/zenzai/zenzai.gguf";
-        }
-      ];
-      # The fcitx5 addon compiles MELTYPE_DIR in, so it has to use this meltype.
-      meltypeFcitx5 = (
-        meltypeOutputs.packages.${system}.fcitx5-meltype.override {
-          meltype = meltypeOutputs.packages.${system}.meltype.overrideAttrs (old: {
-            installPhase = old.installPhase + ''
-              ln -s ${meltypeZenzai} $out/lib/meltype/zenzai
-            '';
-          });
-        }
-      );
     in
     {
       formatter.x86_64-linux = pkgs.nixfmt;
@@ -154,12 +98,11 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = {
-                  inherit inputs meltypeFcitx5;
+                  inherit inputs;
                 };
 
                 users.miyaco = {
                   imports = [
-                    meltypeModule
                     ./home/home.nix
                   ];
                 };

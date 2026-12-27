@@ -2,7 +2,6 @@
   lib,
   inputs,
   pkgs,
-  meltypeFcitx5,
   nixosConfig,
   ...
 }:
@@ -54,20 +53,12 @@ in
     fcitx5.addons = with pkgs; [
       inputs.nix-hazkey.packages.${system}.fcitx5-hazkey
       inputs.sweet-ime.packages.${system}.default
+      fcitx5-meltype
       fcitx5-gtk
       libsForQt5.fcitx5-qt
       kdePackages.fcitx5-qt
       kdePackages.fcitx5-configtool
     ];
-  };
-  programs.meltype = {
-    enable = true;
-    framework.fcitx5 = {
-      desktopWorkaround = "none";
-      # The addon is rebuilt against the meltype that bundles Zenzai,
-      # so that MELTYPE_DIR/zenzai exists at runtime.
-      package = meltypeFcitx5;
-    };
   };
 
   # Keyring

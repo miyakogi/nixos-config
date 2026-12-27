@@ -205,19 +205,21 @@
         "type": "github"
       }
     },
-    "meltype-src": {
-      "flake": false,
+    "meltype": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
       "locked": {
-        "lastModified": 1796666742,
-        "narHash": "sha256-aXFdnUmvIvKJV7g0OImfqPsbMdcRcXan5z+JhzAjvVw=",
-        "owner": "yksr-melt",
+        "lastModified": 1798266081,
+        "narHash": "sha256-StOM6/rZZ8kGvwGVx5CM+IGY3x/wKSJHPokONc4Szto=",
+        "owner": "meltype",
         "repo": "Meltype",
-        "rev": "f490b61f7292003e5bff2414ca075974a8b06da1",
+        "rev": "275b11e37423dc8ecbb2f2fe422f1df8669df5c8",
         "type": "github"
       },
       "original": {
-        "owner": "yksr-melt",
-        "ref": "v1.8.0",
+        "owner": "meltype",
+        "ref": "v1.9.0-rc.2",
         "repo": "Meltype",
         "type": "github"
       }
@@ -289,27 +291,6 @@
       "original": {
         "owner": "aster-void",
         "repo": "nix-hazkey",
-        "type": "github"
-      }
-    },
-    "nix-meltype": {
-      "inputs": {
-        "meltype-src": "meltype-src",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794207147,
-        "narHash": "sha256-wAMIScjwyNLvfenDoUEjqOuVTLwG6rj8S7YkuC4kSzU=",
-        "owner": "aster-void",
-        "repo": "nix-meltype",
-        "rev": "8066327526ec15fa9ac8c9ea265de9a044fcbe4e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "aster-void",
-        "repo": "nix-meltype",
         "type": "github"
       }
     },
@@ -386,6 +367,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1797333387,
         "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "NixOS",
@@ -400,7 +397,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_4": {
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1796541329,
         "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
@@ -416,7 +413,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1795911899,
         "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
@@ -432,7 +429,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_6": {
+    "nixpkgs_7": {
       "locked": {
         "lastModified": 1769461804,
         "narHash": "sha256-msG8SU5WsBUfVVa/9RPLaymvi5bI8edTavbIq3vRlhI=",
@@ -450,7 +447,7 @@
     },
     "odango": {
       "inputs": {
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": "nixpkgs_5",
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
@@ -475,13 +472,13 @@
         "helix": "helix",
         "helixnotes": "helixnotes",
         "home-manager": "home-manager",
+        "meltype": "meltype",
         "niri-src": "niri-src",
         "nix-flatpak": "nix-flatpak",
         "nix-hazkey": "nix-hazkey",
-        "nix-meltype": "nix-meltype",
         "nix-mozkey": "nix-mozkey",
         "nixos-hardware": "nixos-hardware",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "odango": "odango",
         "shaders": "shaders",
         "sweet-ime": "sweet-ime",
@@ -571,7 +568,7 @@
     },
     "sweet-ime": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_6"
       },
       "locked": {
         "lastModified": 1797864005,
@@ -621,7 +618,7 @@
     "waybar": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "nixpkgs": "nixpkgs_6"
+        "nixpkgs": "nixpkgs_7"
       },
       "locked": {
         "lastModified": 1795602388,
