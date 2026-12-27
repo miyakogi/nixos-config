@@ -722,11 +722,10 @@ in
         };
       });
     })
-    # Temporary until NixOS/nixpkgs#603606 lands in nixos-unstable.
-    # Drop this overlay and pkgs/opencode* after updating nixpkgs.
+    # See flake.nix: nixpkgs-taskwarrior pins taskwarrior3 to a Rust 1.99 build.
     (final: prev: {
-      opencode = final.callPackage ./pkgs/opencode/package.nix { };
-      opencode-desktop = final.callPackage ./pkgs/opencode-desktop/package.nix { };
+      taskwarrior3 =
+        inputs.nixpkgs-taskwarrior.legacyPackages.${final.stdenv.hostPlatform.system}.taskwarrior3;
     })
     # Build dsh from the upstream release pinned in flake.nix instead of the
     # nixpkgs release. Bumping dsh-src also requires updating version and the

@@ -37,21 +37,11 @@ in
   };
 
   # Input Methods
-  services.hazkey = {
-    enable = true;
-    server.package = inputs.nix-hazkey.packages.${system}.hazkey-server.override {
-      enableVulkan = true;
-    };
-  };
   i18n.inputMethod = {
     type = "fcitx5";
     enable = true;
     fcitx5.waylandFrontend = true;
-    # Mozkey ships the `mozc` fcitx5 addon, so fcitx5-mozc cannot be installed
-    # alongside it.
-    fcitx5-mozkey.enable = true;
     fcitx5.addons = with pkgs; [
-      inputs.nix-hazkey.packages.${system}.fcitx5-hazkey
       inputs.sweet-ime.packages.${system}.default
       fcitx5-meltype
       fcitx5-gtk
@@ -181,7 +171,7 @@ in
 
       # ── AI / Inference ──────────────────────────────────
       deepseek-harness
-      ollama-vulkan
+      # ollama-vulkan
 
       # ── Graphics / GPU ──────────────────────────────────
       libva
@@ -263,8 +253,6 @@ in
   imports = [
     # ── Flake Modules ───────────────────────────────────
     inputs.nix-flatpak.homeManagerModules.nix-flatpak
-    inputs.nix-hazkey.homeModules.hazkey
-    inputs.nix-mozkey.homeModules.default
 
     # ── System / Base ───────────────────────────────────
     ./services/services.nix

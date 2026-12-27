@@ -70,34 +70,34 @@ in
 
   # Installed but intentionally not enabled (no `Install`), so it never
   # auto-starts; start it manually when needed.
-  systemd.user.services.ollama = {
-    Unit = {
-      Description = "Ollama Service";
-      Wants = [ "network-online.target" ];
-      After = [
-        "network.target"
-        "network-online.target"
-      ];
-    };
-    Service = {
-      Type = "simple";
-      ExecStart = "${pkgs.ollama-vulkan}/bin/ollama serve";
-      Environment = [
-        "OLLAMA_VULKAN=1"
-        "OLLAMA_KEEP_ALIVE=-1"
-        "OLLAMA_MAX_LOADED_MODELS=2"
-        "OLLAMA_MAX_QUEUE=1"
-        "OLLAMA_NUM_PARALLEL=1"
-        "OLLAMA_CONTEXT_LENGTH=32768"
-        "GGML_VK_CMD_THREADS=8"
-        "GGML_VK_MEMORY_POOL_SIZE=8192"
-      ];
-      Restart = "on-failure";
-      RestartSec = 3;
-      RestartPreventExitStatus = [ 1 ];
-    };
-  };
-
+  # systemd.user.services.ollama = {
+  #   Unit = {
+  #     Description = "Ollama Service";
+  #     Wants = [ "network-online.target" ];
+  #     After = [
+  #       "network.target"
+  #       "network-online.target"
+  #     ];
+  #   };
+  #   Service = {
+  #     Type = "simple";
+  #     ExecStart = "${pkgs.ollama-vulkan}/bin/ollama serve";
+  #     Environment = [
+  #       "OLLAMA_VULKAN=1"
+  #       "OLLAMA_KEEP_ALIVE=-1"
+  #       "OLLAMA_MAX_LOADED_MODELS=2"
+  #       "OLLAMA_MAX_QUEUE=1"
+  #       "OLLAMA_NUM_PARALLEL=1"
+  #       "OLLAMA_CONTEXT_LENGTH=32768"
+  #       "GGML_VK_CMD_THREADS=8"
+  #       "GGML_VK_MEMORY_POOL_SIZE=8192"
+  #     ];
+  #     Restart = "on-failure";
+  #     RestartSec = 3;
+  #     RestartPreventExitStatus = [ 1 ];
+  #   };
+  # };
+  #
   systemd.user.services.hypridle-hyprland = {
     Unit = {
       Description = "Idle/Sleep Control for Hyprland";

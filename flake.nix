@@ -1,6 +1,9 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Rust 1.100 in nixos-unstable breaks taskwarrior3 3.6.0's cxxbridge install;
+    # pin the package to the last nixpkgs revision that builds/caches it.
+    nixpkgs-taskwarrior.url = "github:NixOS/nixpkgs/0e38b80e89954d74990f056730ca713b6d95cdd6";
     ai-memory = {
       url = "github:akitaonrails/ai-memory";
     };
@@ -18,14 +21,13 @@
     odango = {
       url = "github:frost-1256/odango";
     };
-    nix-hazkey = {
-      url = "github:aster-void/nix-hazkey";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    nix-mozkey = {
-      url = "path:./flakes/nix-mozkey";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # nix-hazkey = {
+    #   url = "github:aster-void/nix-hazkey";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+    # nix-mozkey = {
+    #   url = "path:./flakes/nix-mozkey";
+    # };
     meltype = {
       url = "github:meltype/Meltype/v1.9.0-rc.2";
     };
@@ -34,18 +36,15 @@
     };
     weazystroke = {
       url = "path:./flakes/weazystroke";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     glry = {
       url = "path:./flakes/glry";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     helix = {
       url = "github:helix-editor/helix";
     };
     helixnotes = {
       url = "github:miyakogi/helixnotes?ref=miyaco";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     waybar = {
       url = "github:Alexays/Waybar";
