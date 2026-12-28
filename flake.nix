@@ -58,7 +58,7 @@
     # configuration.nix). To bump: change the rev here, run
     # `nix flake lock --update-input niri-src`, then fix the vendor hash there.
     niri-src = {
-      url = "github:niri-wm/niri/af0f7f382300633a8fe672a8306c4c9215f3a5b0";
+      url = "github:niri-wm/niri/d6754e6ceac9fcbb19c7fd573799d457400b2a3e";
       flake = false;
     };
     # dsh source pinned to an upstream release tag so nixpkgs does not gate

@@ -708,7 +708,7 @@ in
         cargoDeps = prev.rustPlatform.fetchCargoVendor {
           inherit (old) pname;
           src = inputs.niri-src;
-          hash = "sha256-US27OLlBOyZcAK0SGH3VkFFp5BKjOui4RJHTrLBu9Us=";
+          hash = "sha256-/ZgyI0qVnU6BwN8sSychs7Asuj3gg/KqETu2bqFKZLc=";
         };
       });
     })
