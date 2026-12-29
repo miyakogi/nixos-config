@@ -437,7 +437,8 @@ binds {
     // Mod+Space { spawn-sh "tofi-drun --drun-launch=false --anchor=center | xargs --no-run-if-empty niri msg action spawn -- app2unit"; }
     Mod+Space { spawn "swaync-client" "--toggle-panel"; }
     Mod+D { spawn "fuzzel" "--launch-prefix" "app2unit --fuzzel-compat --"; }
-    Mod+S { spawn "launch-menu"; }
+    // Mod+S { spawn "launch-menu"; }
+    Mod+S { spawn-sh "appimage-run ~/AppImages/switchblade-0.1.4-linux-x64.AppImage --toggle"; }
 
     Mod+W { close-window; }
 
