@@ -129,7 +129,7 @@ in
       zmx # terminal session manager
 
       # ── Container / Isolation ───────────────────────────
-      appimage-run
+      (appimage-run.override { extraPkgs = p: [ p.libpng ]; })
       bubblewrap
       distrobox
 
