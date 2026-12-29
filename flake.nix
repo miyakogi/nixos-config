@@ -29,7 +29,7 @@
     #   url = "path:./flakes/nix-mozkey";
     # };
     meltype = {
-      url = "github:meltype/Meltype/v1.9.0-rc.2";
+      url = "github:meltype/Meltype/v1.9.0";
     };
     sweet-ime = {
       url = "github:frost-1256/sweet-ime/v2.4.0";
