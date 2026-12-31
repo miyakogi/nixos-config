@@ -41,6 +41,8 @@ in
     type = "fcitx5";
     enable = true;
     fcitx5.waylandFrontend = true;
+    # Start fcitx5 via XDG autostart (handled by uwsm) instead of a systemd user unit.
+    fcitx5.systemd.enable = false;
     fcitx5.addons = with pkgs; [
       inputs.sweet-ime.packages.${system}.default
       fcitx5-meltype
