@@ -168,16 +168,16 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798430605,
-        "narHash": "sha256-YjDndmXt4cJVM6896iAnFSmdgsxlD/WK3ABpLikeXA4=",
+        "lastModified": 1798732276,
+        "narHash": "sha256-5+pwSqk6GFIF/OYWcU4Wa0w3ZeblMnq/7OarXjYPSek=",
         "owner": "meltype",
         "repo": "Meltype",
-        "rev": "0d21f85f6fd31bbf02d48b0dd70bc286d448ace2",
+        "rev": "87b9fb4e1da4bf1061201a962a0b177365d5f1d2",
         "type": "github"
       },
       "original": {
         "owner": "meltype",
-        "ref": "v1.9.0",
+        "ref": "v2.0.0",
         "repo": "Meltype",
         "type": "github"
       }
