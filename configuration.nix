@@ -469,10 +469,25 @@ in
       RemainAfterExit = true;
     };
     script = ''
-      if ! ${pkgs.btrfs-progs}/bin/btrfs subvolume show ${config.users.users.miyaco.home}/.cargo-target >/dev/null 2>&1; then
-        ${pkgs.btrfs-progs}/bin/btrfs subvolume create ${config.users.users.miyaco.home}/.cargo-target
-        chown miyaco:users ${config.users.users.miyaco.home}/.cargo-target
+      target=${config.users.users.miyaco.home}/.cargo-target
+      staging="$target.migrating"
+
+      if ! ${pkgs.btrfs-progs}/bin/btrfs subvolume show "$target" >/dev/null 2>&1; then
+        # Cargo may have created the path as a plain directory before the
+        # subvolume existed. Move it aside and migrate its contents into the
+        # new subvolume so build artifacts are preserved.
+        if [ -e "$target" ] && [ ! -e "$staging" ]; then
+          mv "$target" "$staging"
+        fi
+        if [ ! -e "$target" ]; then
+          ${pkgs.btrfs-progs}/bin/btrfs subvolume create "$target"
+        fi
       fi
+      if [ -d "$staging" ]; then
+        ${pkgs.findutils}/bin/find "$staging" -mindepth 1 -maxdepth 1 -exec mv -t "$target" {} +
+        rmdir "$staging"
+      fi
+      chown miyaco:users "$target"
     '';
   };
 

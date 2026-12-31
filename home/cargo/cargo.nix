@@ -7,8 +7,9 @@
         vcs = "none";
       };
       # Keep build artifacts on a nested btrfs subvolume, outside /home snapshots and btrbk backups.
+      # The extra target/ level keeps `cargo clean` from deleting the subvolume root itself.
       build = {
-        target-dir = "${config.home.homeDirectory}/.cargo-target";
+        target-dir = "${config.home.homeDirectory}/.cargo-target/target";
         # Keep compile jobs below the logical CPU count so the desktop stays responsive.
         jobs = 8;
       };
