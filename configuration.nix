@@ -739,6 +739,17 @@ in
         rev = inputs.dsh-src.rev;
       };
     })
+    # hyprlock 0.9.8 dropped the assignment of scAsset in CBackground
+    # (PR #1094), so the background no longer crossfades to the desktop
+    # screenshot on unlock. Restore the assignment without the removed
+    # transform pass; drop this patch once upstream fixes it.
+    (final: prev: {
+      hyprlock = prev.hyprlock.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          ./patches/hyprlock-restore-sc-asset.patch
+        ];
+      });
+    })
   ];
 
   # Allow unfree software only for these packages, identified by name.

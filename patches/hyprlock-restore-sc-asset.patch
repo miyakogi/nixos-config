@@ -1,0 +1,39 @@
+diff --git a/src/renderer/widgets/Background.cpp b/src/renderer/widgets/Background.cpp
+index 2d25fd4..14a178f 100644
+--- a/src/renderer/widgets/Background.cpp
++++ b/src/renderer/widgets/Background.cpp
+@@ -129,6 +129,14 @@ void CBackground::updatePendingAsset() {
+     renderToFB(*pendingAsset, *pendingBlurredFB, blurPasses);
+ }
+ 
++void CBackground::updateScAsset() {
++    if (scAsset || scResourceID == 0)
++        return;
++
++    // path=screenshot -> scAsset = asset
++    scAsset = (asset && isScreenshot) ? asset : g_asyncResourceManager->getAssetByID(scResourceID);
++}
++
+ const CTexture& CBackground::getPrimaryAssetTex() const {
+     return (blurredFB->isAllocated()) ? blurredFB->m_cTex : *asset;
+ }
+@@ -208,6 +216,7 @@ void CBackground::renderToFB(const CTexture& tex, CFramebuffer& fb, int passes,
+ bool CBackground::draw(const SRenderData& data) {
+     updatePrimaryAsset();
+     updatePendingAsset();
++    updateScAsset();
+ 
+     if (asset && asset->m_iType == TEXTURE_INVALID) {
+         g_asyncResourceManager->unload(asset);
+diff --git a/src/renderer/widgets/Background.hpp b/src/renderer/widgets/Background.hpp
+index 3684a69..88c3fc2 100644
+--- a/src/renderer/widgets/Background.hpp
++++ b/src/renderer/widgets/Background.hpp
+@@ -30,6 +30,7 @@ class CBackground : public IWidget {
+ 
+     void            updatePrimaryAsset();
+     void            updatePendingAsset();
++    void            updateScAsset();
+ 
+     const CTexture& getPrimaryAssetTex() const;
+     const CTexture& getPendingAssetTex() const;
