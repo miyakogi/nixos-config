@@ -182,23 +182,6 @@
         "type": "github"
       }
     },
-    "niri-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798291244,
-        "narHash": "sha256-SQlTKDWJL3cQd9TWQCt2bkCI8V8WsCnc9tdD/CWl3ao=",
-        "owner": "niri-wm",
-        "repo": "niri",
-        "rev": "d6754e6ceac9fcbb19c7fd573799d457400b2a3e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "niri-wm",
-        "repo": "niri",
-        "rev": "d6754e6ceac9fcbb19c7fd573799d457400b2a3e",
-        "type": "github"
-      }
-    },
     "nix-flatpak": {
       "locked": {
         "lastModified": 1791644268,
@@ -349,11 +332,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
@@ -439,7 +422,6 @@
         "helixnotes": "helixnotes",
         "home-manager": "home-manager",
         "meltype": "meltype",
-        "niri-src": "niri-src",
         "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_6",

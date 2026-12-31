@@ -697,21 +697,8 @@ in
     };
   };
 
-  # Build niri from a pinned commit on the official main branch instead of the
-  # nixpkgs release. Bumping the commit changes the vendor hash: take the `got:`
-  # value from the hash mismatch error and paste it here.
   nixpkgs.overlays = [
     inputs.meltype.overlays.default
-    (final: prev: {
-      niri = prev.niri.overrideAttrs (old: {
-        src = inputs.niri-src;
-        cargoDeps = prev.rustPlatform.fetchCargoVendor {
-          inherit (old) pname;
-          src = inputs.niri-src;
-          hash = "sha256-/ZgyI0qVnU6BwN8sSychs7Asuj3gg/KqETu2bqFKZLc=";
-        };
-      });
-    })
     # Pin capacities to the latest upstream release.
     (final: prev: {
       capacities = prev.capacities.overrideAttrs (_: {

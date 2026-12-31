@@ -53,14 +53,6 @@
       url = "github:miyakogi/Anime4K-mpv-glsl";
       flake = false;
     };
-    # niri source pinned to a commit on the official main branch, so that
-    # `nix flake update` does not bump it (and invalidate the vendor hash in
-    # configuration.nix). To bump: change the rev here, run
-    # `nix flake lock --update-input niri-src`, then fix the vendor hash there.
-    niri-src = {
-      url = "github:niri-wm/niri/d6754e6ceac9fcbb19c7fd573799d457400b2a3e";
-      flake = false;
-    };
     # dsh source pinned to an upstream release tag so nixpkgs does not gate
     # updates. To bump: change the rev to the commit of the new
     # `dsh-v<version>` tag, run `nix flake lock --update-input dsh-src`,
