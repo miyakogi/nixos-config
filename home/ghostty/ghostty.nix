@@ -26,7 +26,7 @@
       font-style-bold-italic = "Medium";
 
       theme = "mikado";
-      background-opacity = 0.92;
+      background-opacity = 0.85;
 
       command = "fish";
 
@@ -36,7 +36,7 @@
       window-inherit-working-directory = false;
       working-directory = "home";
 
-      cursor-style = "block";
+      cursor-style = "bar";
       cursor-style-blink = false;
       cursor-opacity = 0.9;
 
