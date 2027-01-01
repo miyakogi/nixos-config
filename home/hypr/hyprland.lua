@@ -11,7 +11,7 @@ local colWidth = "0.5"
 local theme = require("kanagawa-dragon")
 
 -- *** Environment ***
-hl.env("TERMINAL", "odango")
+hl.env("TERMINAL", "ghostty")
 hl.env("TERMINAL2", "rio")
 hl.env("DRI_PRIME", "1")
 
