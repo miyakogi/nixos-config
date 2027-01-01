@@ -402,6 +402,8 @@ hl.window_rule({ match = { class = "^steam_app_.*" },   workspace = "8" })
 hl.window_rule({ match = { class = "^steam_proton$" },  no_dim = true })
 hl.window_rule({ match = { class = "^steam_proton$" },  idle_inhibit = "focus" })
 hl.window_rule({ match = { class = "^steam_proton$" },  workspace = "8" })
+hl.window_rule({ match = { class = "^silverpalacelauncherglobal.exe$" },        workspace = "8" })
+hl.window_rule({ match = { class = "^silverpalaceclient-win64-shipping.exe$" }, workspace = "8", rounding = 0 })
 
 -- misc
 hl.window_rule({ match = { class = "^org.pulseaudio.pavucontrol$" }, float = true })
