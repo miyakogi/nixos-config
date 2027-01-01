@@ -221,7 +221,7 @@ hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(
 -- hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd("hyprctl dispatch exec " .. run .. " -- tofi-web"))
 -- sklauncher
 -- hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(run .. " -- launch-menu"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(run .. " -- appimage-run ~/AppImages/switchblade.AppImage --toggle"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(run .. " -- switchblade --toggle"))
 
 -- Move focus with mainMod + vim keys / arrow keys
 -- hl.bind(mainMod .. " + " .. left,  hl.dsp.focus({ direction = "l" }))

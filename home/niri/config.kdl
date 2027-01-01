@@ -438,7 +438,7 @@ binds {
     Mod+Space { spawn "swaync-client" "--toggle-panel"; }
     Mod+D { spawn "fuzzel" "--launch-prefix" "app2unit --fuzzel-compat --"; }
     // Mod+S { spawn "launch-menu"; }
-    Mod+S { spawn-sh "appimage-run ~/AppImages/switchblade.AppImage --toggle"; }
+    Mod+S { spawn-sh "switchblade --toggle"; }
 
     Mod+W { close-window; }
 

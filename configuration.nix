@@ -739,6 +739,10 @@ in
         rev = inputs.dsh-src.rev;
       };
     })
+    # Package the native Switchblade executable.
+    (final: prev: {
+      switchblade = final.callPackage ./pkgs/switchblade/package.nix { };
+    })
     # hyprlock 0.9.8 dropped the assignment of scAsset in CBackground
     # (PR #1094), so the background no longer crossfades to the desktop
     # screenshot on unlock. Restore the assignment without the removed

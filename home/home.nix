@@ -185,6 +185,7 @@ in
       # ── Desktop / Wayland ───────────────────────────────
       libnotify
       lxqt.pcmanfm-qt
+      switchblade
       wl-clipboard-rs
       xdg-utils
 
